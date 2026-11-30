@@ -169,6 +169,7 @@ def run(refresh: bool) -> Path:
         # The page moves its "next gameweek" on at each FPL deadline by
         # itself; stats only change when a redeploy brings new xG.
         gw_deadlines={e["id"]: e["deadline_time"] for e in bootstrap["events"] if e.get("deadline_time")},
+        form=analysis.compute_form(team_matches),
     )
 
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
