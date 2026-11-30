@@ -25,6 +25,9 @@
     --line: #ddd8c8;
     --line-strong: #c7c1ae;
     --focus: #2f6f8f;
+    --field-a: #3f7d52;
+    --field-b: #39744b;
+    --field-line: rgb(255 255 255 / 0.22);
     --tier-easy-bg: #2f7d46;
     --tier-easy-fg: #f5f3ec;
     --tier-lightgreen-bg: #7fac5a;
@@ -50,6 +53,9 @@
       --gold-tint: #2c2513;
       --brick: #e08066;
       --brick-tint: #2f1c17;
+      --field-a: #1f3a27;
+      --field-b: #1b3322;
+      --field-line: rgb(255 255 255 / 0.12);
       --line: #2c3327;
       --line-strong: #3c4636;
       --focus: #6fb8dd;
@@ -77,6 +83,9 @@
     --gold-tint: #2c2513;
     --brick: #e08066;
     --brick-tint: #2f1c17;
+    --field-a: #1f3a27;
+    --field-b: #1b3322;
+    --field-line: rgb(255 255 255 / 0.12);
     --line: #2c3327;
     --line-strong: #3c4636;
     --focus: #6fb8dd;
@@ -674,127 +683,158 @@
     text-transform: uppercase;
     color: var(--ink);
   }
-  .mt-rows { display: flex; flex-direction: column; }
-  .mt-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 0;
-    border-top: 1px dashed var(--line);
-    cursor: pointer;
-  }
-  .mt-row:first-child { border-top: 0; padding-top: 0; }
-  .mt-row:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  .mt-tag {
-    flex: none;
-    min-width: 2.4em;
-    padding: 2px 6px;
-    border-radius: 3px;
-    text-align: center;
-    font-family: "IBM Plex Mono", monospace;
-    font-size: 0.62rem;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    background: var(--pitch-tint);
-    color: var(--pitch-strong);
-  }
-  .mt-tag.gold { background: var(--gold-tint); color: var(--gold); }
-  .mt-tag.brick { background: var(--brick-tint); color: var(--brick); }
-  .mt-who { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
-  .mt-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .mt-meta { font-family: "IBM Plex Mono", monospace; font-size: 0.7rem; font-weight: 500; color: var(--ink-soft); white-space: nowrap; }
-  .mt-pts { margin-left: auto; font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 0.95rem; }
-  .mt-fx { display: inline-flex; gap: 4px; flex: none; }
-  .mt-fx .fx-pill { flex-direction: row; gap: 6px; min-height: 0; padding: 3px 6px; border-radius: 4px; font-size: 0.72rem; }
-  .mt-fx .fx-pill.blank { padding: 3px 0; }
-  .mt-note { margin: 0; font-size: 0.8rem; color: var(--ink-soft); }
+  .mt-teamline .flag { color: var(--brick); font-weight: 600; }
+  .mt-note { margin: 0; font-size: 0.8rem; color: var(--ink-soft); max-width: 68ch; }
   .mt-note b { color: var(--ink); }
   .mt-views { display: flex; width: 100%; max-width: 480px; }
   .mt-views button { flex: 1 1 0; padding: 8px 4px; }
   .seg.seg-sm button { padding: 6px 10px; font-size: 0.84rem; }
-  .mt-pane { display: flex; flex-direction: column; gap: 10px; }
+  .mt-pane { display: flex; flex-direction: column; gap: 8px; }
   .mt-pane[hidden] { display: none; }
-  .mt-caps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 560px; }
-  .mt-cap {
+  .mt-keys { display: flex; flex-wrap: wrap; gap: 6px; }
+  .mt-key {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px 4px 5px;
+    font-size: 0.84rem;
+    background: var(--paper-raised);
+    border: 1px solid var(--line-strong);
+    border-radius: 16px;
+    cursor: pointer;
+  }
+  .mt-key .pc-badge { position: static; }
+  .mt-key.muted { padding-left: 10px; color: var(--ink-soft); cursor: default; }
+  .mt-key:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  /* the pitch: suggested XI in formation (GK at the top), bench below */
+  .mt-pitch {
+    position: relative;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-    padding: 10px 12px;
-    background: var(--paper-raised);
-    border: 1px solid var(--line-strong);
-    border-radius: 8px;
-    cursor: pointer;
+    gap: 12px;
+    max-width: 520px;
+    padding: 16px 6px 14px;
+    border-radius: 10px;
+    background: repeating-linear-gradient(180deg, var(--field-a) 0 46px, var(--field-b) 46px 92px);
+    box-shadow: inset 0 0 0 2px var(--field-line);
+    overflow: hidden;
+  }
+  .mt-pitch::before { /* penalty box behind the keeper */
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 30%;
+    right: 30%;
+    height: 54px;
+    border: 2px solid var(--field-line);
+    border-top: 0;
+  }
+  .mt-pitch::after { /* halfway line */
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 58%;
+    border-top: 2px solid var(--field-line);
+  }
+  .pc-row { position: relative; z-index: 1; display: flex; justify-content: center; gap: 5px; }
+  .pc {
+    position: relative;
+    flex: 0 1 66px;
     min-width: 0;
-  }
-  .mt-cap:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  .mt-cap.empty { cursor: default; }
-  .mt-cap .mt-meta { white-space: normal; }
-  .mt-cap .mt-name { font-size: 1.05rem; max-width: 100%; }
-  .mt-cap-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; width: 100%; min-width: 0; }
-  .mt-big { font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 1.15rem; }
-  .mt-big { flex: none; }
-  .mt-big small { font-size: 0.62rem; font-weight: 500; color: var(--ink-soft); margin-left: 2px; }
-  #mt-bench { max-width: 560px; }
-  .mt-moves { display: flex; flex-direction: column; gap: 8px; max-width: 640px; }
-  .mt-move {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
-    gap: 8px;
-    align-items: start;
-    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 3px 4px;
+    border-radius: 6px;
     background: var(--paper-raised);
-    border: 1px solid var(--line-strong);
-    border-radius: 8px;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+    text-align: center;
     cursor: pointer;
   }
-  .mt-move:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  .mt-p { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
-  .mt-p .mt-name { max-width: 100%; }
-  .mt-p .mt-meta { white-space: normal; }
-  .mt-p .mt-meta b { color: var(--ink); }
-  .mt-chips { display: flex; flex-wrap: wrap; gap: 3px; }
-  .mt-arrow { align-self: center; color: var(--ink-soft); font-size: 1.1rem; }
-  .mt-gain {
-    align-self: center;
-    text-align: right;
-    font-family: "IBM Plex Mono", monospace;
-    font-weight: 700;
-    font-size: 1.1rem;
-    color: var(--pitch);
+  .pc:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .pc.dim { opacity: 0.5; }
+  .pc.ring-c { box-shadow: 0 0 0 2px var(--gold), 0 1px 3px rgb(0 0 0 / 0.3); }
+  .pc.ring-d { box-shadow: 0 0 0 2px var(--focus), 0 1px 3px rgb(0 0 0 / 0.3); }
+  .pc.ring-out, .pc.ring-down { box-shadow: 0 0 0 2px var(--brick), 0 1px 3px rgb(0 0 0 / 0.3); }
+  .pc.ring-in, .pc.ring-up { box-shadow: 0 0 0 2px var(--tier-easy-bg), 0 1px 3px rgb(0 0 0 / 0.3); }
+  .pc-name {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.2;
   }
-  .mt-gain small { display: block; font-size: 0.62rem; font-weight: 500; color: var(--ink-soft); }
-  .mt-gain .badge { margin: 4px 0 0; white-space: nowrap; }
-  .chip {
-    padding: 1px 5px;
+  .pc-fx {
+    padding: 1px 4px;
     border-radius: 3px;
     font-family: "IBM Plex Mono", monospace;
-    font-size: 0.62rem;
+    font-size: 0.58rem;
     font-weight: 600;
     white-space: nowrap;
   }
-  .chip.neg { background: var(--brick-tint); color: var(--brick); }
-  .chip.pos { background: var(--pitch-tint); color: var(--pitch-strong); }
-  .mt-empty { margin: 0; padding: 12px; font-size: 0.9rem; color: var(--ink-soft); background: var(--paper-raised); border: 1px dashed var(--line-strong); border-radius: 8px; }
-  #mt-squad td.team-col .mt-name { display: block; }
-  #mt-squad td.team-col { min-width: 0; }
-  #mt-squad .mt-fx { flex-direction: column; }
-  #mt-squad .mt-meta .flag { display: block; }
-  #mt-squad td { text-align: center; }
-  #mt-squad td.team-col { text-align: left; }
-  #mt-squad tr.bench-row td {
-    padding: 4px 10px;
-    text-align: left;
+  .pc-fx.blank { color: var(--ink-soft); font-style: italic; }
+  .pc-fx.tier-easy { background: var(--tier-easy-bg); color: var(--tier-easy-fg); }
+  .pc-fx.tier-lightgreen { background: var(--tier-lightgreen-bg); color: var(--tier-lightgreen-fg); }
+  .pc-fx.tier-mid { background: var(--tier-mid-bg); color: var(--tier-mid-fg); }
+  .pc-fx.tier-lightred { background: var(--tier-lightred-bg); color: var(--tier-lightred-fg); }
+  .pc-fx.tier-hard { background: var(--tier-hard-bg); color: var(--tier-hard-fg); }
+  .pc-in {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.64rem;
+    font-weight: 600;
+    color: var(--pitch-strong);
+  }
+  .pc-val { font-family: "IBM Plex Mono", monospace; font-size: 0.8rem; font-weight: 700; }
+  .pc-val.gain { color: var(--pitch); }
+  .pc-val.gain.hit { color: var(--gold); }
+  .pc-badge {
+    position: absolute;
+    top: -7px;
+    right: -5px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 9px;
     font-family: "IBM Plex Mono", monospace;
-    font-size: 0.66rem;
+    font-size: 0.6rem;
+    font-weight: 700;
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .pc-badge.c { background: var(--gold); color: #1b1408; }
+  .pc-badge.d { background: var(--focus); color: #fff; }
+  .pc-badge.out, .pc-badge.down, .pc-badge.bad { background: var(--brick); color: #fff; }
+  .pc-badge.in, .pc-badge.up, .pc-badge.good { background: var(--tier-easy-bg); color: var(--tier-easy-fg); }
+  .pc-badge.usual { display: none; }
+  .mt-benchrow {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 520px;
+    padding: 8px 6px 10px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 10px;
+  }
+  .pc-label {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.62rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--ink-soft);
-    background: var(--paper);
+    text-align: center;
   }
-  #mt-squad .cap { margin-left: 4px; padding: 0 4px; border-radius: 3px; font-size: 0.66rem; font-family: "IBM Plex Mono", monospace; background: var(--ink); color: var(--paper); }
-  #mt-squad .flag { color: var(--brick); font-weight: 600; }
 
   /* --- phones (last, so it wins over the rules above): shorter header, one-row controls, short team codes in grids */
   .name-short { display: none; }
@@ -816,15 +856,6 @@
     #form-tbl td, #form-tbl th { padding-left: 4px; padding-right: 4px; }
     #form-tbl td.team-col, #form-tbl th:first-child { padding-left: 10px; }
     #form-tbl .form-badge { min-width: 0; padding: 3px 4px; font-size: 0.72rem; }
-    #mt-squad td, #mt-squad th { padding-left: 5px; padding-right: 5px; }
-    #mt-squad td.team-col, #mt-squad th:first-child { padding-left: 10px; }
-    #mt-squad .form-badge { min-width: 0; padding: 3px 4px; font-size: 0.72rem; }
-    #mt-squad .mt-fx .fx-pill { flex-direction: column; gap: 1px; padding: 3px 5px; }
-    #mt-squad .mt-meta { white-space: normal; }
-    #mt-squad .mt-meta .price { display: block; }
-    #mt-squad .mt-meta .sep { display: none; }
-    #mt-squad .mt-name { max-width: 7.5em; }
-    .mt-caps { grid-template-columns: minmax(0, 1fr); }
     .mt-id input { flex: 1 1 8em; }
   }
 
@@ -1313,15 +1344,14 @@
         <button type="button" data-mt-view="moves" aria-pressed="false">Transfers</button>
         <button type="button" data-mt-view="squad" aria-pressed="false">Squad</button>
       </div>
-      <div class="mt-pane" data-mt-pane="cap" id="mt-cap-pane">
-        <div class="mt-caps" id="mt-captain"></div>
+      <div class="mt-pane" data-mt-pane="cap">
+        <div class="mt-keys" id="mt-cap-keys"></div>
         <p class="mt-note" id="mt-cap-note"></p>
       </div>
-      <div class="mt-pane" data-mt-pane="bench" id="mt-bench-pane" hidden>
-        <div class="mt-rows" id="mt-bench"></div>
+      <div class="mt-pane" data-mt-pane="bench" hidden>
         <p class="mt-note" id="mt-bench-note"></p>
       </div>
-      <div class="mt-pane" data-mt-pane="moves" id="mt-moves-pane" hidden>
+      <div class="mt-pane" data-mt-pane="moves" hidden>
         <div class="mode-row">
           <div class="seg seg-sm" role="group" aria-label="How far ahead">
             <button type="button" data-mt-h="1" aria-pressed="true">Next GW</button>
@@ -1334,22 +1364,12 @@
           </div>
         </div>
         <p class="mt-note" id="mt-move-note"></p>
-        <div class="mt-moves" id="mt-moves"></div>
       </div>
-      <div class="mt-pane" data-mt-pane="squad" id="mt-squad-pane" hidden>
-        <div class="table-wrap">
-          <table class="combo-table" id="mt-squad">
-            <thead><tr>
-              <th style="text-align:left;cursor:default">Player</th>
-              <th style="cursor:default" title="Next GW combo: the player's team (attack for MID/FWD, defence for GK/DEF) vs the opponent">Next</th>
-              <th style="cursor:default" title="Expected points next gameweek">Pts</th>
-              <th style="cursor:default" title="Expected points over the next 5 gameweeks">5 GW</th>
-              <th style="cursor:default" title="Recent form vs season average: the player's xG+xA per 90 (MID/FWD) or the club's xGC per game (GK/DEF)">Form</th>
-            </tr></thead>
-            <tbody id="mt-squad-body"></tbody>
-          </table>
-        </div>
+      <div class="mt-pane" data-mt-pane="squad" hidden>
+        <p class="mt-note">Points next GW. &#9650; &#9660; form, ! injury or suspension. Tap a player for the next 5 GWs and details.</p>
       </div>
+      <div class="mt-pitch" id="mt-pitch"></div>
+      <div class="mt-benchrow" id="mt-benchrow"></div>
     </div>
   </section>
   </div>
@@ -2350,13 +2370,6 @@
         info: `${TEAM_SHORT_TO_FULL[p.t]} defence: ${f.recent.toFixed(2)} xGC per game in the last 4 vs ${f.season.toFixed(2)} this season`,
       };
     }
-    function formBadge(p) {
-      const f = formOf(p);
-      if (!f) return `<span class="form-badge none" title="Not enough minutes yet">&mdash;</span>`;
-      const arrow = f.state === "good" ? "&#9650; " : f.state === "bad" ? "&#9660; " : "";
-      const signed = (f.diff >= 0 ? "+" : "−") + Math.abs(f.diff).toFixed(2);
-      return `<span class="form-badge ${f.state}" tabindex="0" data-info="${esc(f.info)}">${arrow}${signed}</span>`;
-    }
     // Short reasons for a player over some gameweeks: [text, good?].
     function reasons(p, gws) {
       const tags = [];
@@ -2373,7 +2386,6 @@
       if (scores.length && avg <= 5) tags.push([single ? "Tough fixture" : "Tough run", false]);
       return tags;
     }
-    const chips = tags => tags.map(([t, good]) => `<span class="chip ${good ? "pos" : "neg"}">${t}</span>`).join("");
     function fixtureText(p, gw) {
       const fx = (FIXTURES_BY_TEAM[p.t] || []).filter(f => f.gw === gw);
       return fx.length ? fx.map(f => `${f.opp} (${f.venue})`).join(" + ") : "no game";
@@ -2391,12 +2403,6 @@
       lines.push(`Owned by ${p.o}% · plays ${Math.round(p.m * 100)}% of minutes lately`);
       return lines.join("\n");
     }
-    function fxPills(p, gw) {
-      const fx = (FIXTURES_BY_TEAM[p.t] || []).filter(f => f.gw === gw);
-      if (!fx.length) return `<span class="mt-fx"><span class="fx-pill blank">no game</span></span>`;
-      return `<span class="mt-fx">${fx.map(f => comboPill(combo(sideOf(p), p.t, f), true).replace(/<div/g, "<span").replace(/<\/div>/g, "</span>")).join("")}</span>`;
-    }
-
     // ---- state
     let team = null;          // { data, squad, missing }
     let horizon = 1, side = "atk";
@@ -2422,56 +2428,6 @@
         input.focus();
         input.select();
       });
-    }
-
-    function row(tag, tagCls, p, gw, note) {
-      return `<div class="mt-row" tabindex="0" data-info="${esc(explain(p, gw))}">` +
-        `<span class="mt-tag ${tagCls}">${tag}</span>` +
-        `<span class="mt-who"><span class="mt-name">${esc(p.n)}</span><span class="mt-meta">${p.t} &middot; ${note}</span></span>` +
-        `${fxPills(p, gw)}<span class="mt-pts">${one(gwPts(p, gw).total)}</span></div>`;
-    }
-
-    // Two side-by-side cards: the safe (popular) captain and a differential.
-    function capCard(label, cls, p, gw) {
-      return `<div class="mt-cap" tabindex="0" data-info="${esc(explain(p, gw))}">` +
-        `<span class="mt-tag ${cls}">${label}</span>` +
-        `<span class="mt-cap-top"><span class="mt-name">${esc(p.n)}</span>` +
-        `<span class="mt-big">${one(gwPts(p, gw).total)}<small>pts</small></span></span>` +
-        `<span class="mt-meta">${p.t} &middot; ${p.o}% owned</span>${fxPills(p, gw)}</div>`;
-    }
-    function renderCaptain(xi) {
-      const gw = NEXT_GW;
-      const ranked = [...xi].sort((a, b) => gwPts(b, gw).total - gwPts(a, gw).total);
-      const safe = ranked.find(p => p.o >= POPULAR) || ranked[0];
-      const diff = ranked.find(p => p.o < DIFFERENTIAL && p !== safe);
-      const vice = ranked.find(p => p !== safe);
-      document.getElementById("mt-captain").innerHTML =
-        capCard("Safe", "", safe, gw) +
-        (diff
-          ? capCard("Differential", "gold", diff, gw)
-          : `<div class="mt-cap empty"><span class="mt-tag gold">Differential</span><span class="mt-meta">None under ${DIFFERENTIAL}% owned in your XI</span></div>`);
-      const notes = [];
-      if (vice) notes.push(`Vice: <b>${esc(vice.n)}</b>`);
-      if (ranked[0] !== safe && ranked[0] !== diff) notes.push(`most points: <b>${esc(ranked[0].n)}</b>`);
-      notes.push("tap a card for the breakdown");
-      document.getElementById("mt-cap-note").innerHTML = notes.join(" &middot; ");
-    }
-
-    function renderBench(lineup) {
-      const gw = NEXT_GW;
-      document.getElementById("mt-bench").innerHTML = lineup.bench.map(p => {
-        const tag = p.p === 1 ? "GK" : String(lineup.bench.filter(q => q.p !== 1).indexOf(p) + 1);
-        const why = reasons(p, [gw]).filter(([, good]) => !good).map(([t]) => t)[0];
-        return row(tag, p.p === 1 ? "" : "brick", p, gw, why || POS[p.p]);
-      }).join("");
-      // Against the line-up you had at the last deadline.
-      const startedNow = new Set(team.data.picks.filter(pk => pk.pos <= 11).map(pk => pk.el));
-      const toStart = lineup.xi.filter(p => !startedNow.has(p.id));
-      const toBench = lineup.bench.filter(p => startedNow.has(p.id));
-      const swaps = toStart.map((p, i) => toBench[i] ? `start <b>${esc(p.n)}</b> for <b>${esc(toBench[i].n)}</b>` : "").filter(Boolean);
-      document.getElementById("mt-bench-note").innerHTML = (swaps.length
-        ? `Vs your GW ${team.data.gw} line-up: ${swaps.join(", ")}.`
-        : `Same bench as your GW ${team.data.gw} line-up.`) + " Bench order is first sub first.";
     }
 
     // Transfers for one side over the next n gameweeks: for each squad
@@ -2516,70 +2472,157 @@
       return result;
     }
 
-    function renderMoves() {
-      const { gws, moves } = findMoves(horizon, side);
-      const range = gws.length > 1 ? `GW ${gws[0]}–${gws[gws.length - 1]}` : `GW ${gws[0]}`;
-      document.getElementById("mt-move-note").innerHTML = horizon === 1
-        ? `<b>One-week punt</b> for ${range}. A gain over 4 beats a &minus;4 hit.`
-        : `<b>Keeper</b> to hold over ${range}.`;
-      const el = document.getElementById("mt-moves");
-      if (!moves.length) {
-        el.innerHTML = `<p class="mt-empty">No affordable upgrade adds points to your XI over ${range}. Save the transfer.</p>`;
-        return;
-      }
-      // Out and in side by side, each with its two most telling reasons;
-      // alternatives and the sums are in the tap-for-details popup.
-      const side2 = (tag, cls, p, pts, good) => {
-        const tags = reasons(p, gws).sort((x, y) => (x[1] === good ? 0 : 1) - (y[1] === good ? 0 : 1)).slice(0, 2);
-        return `<div class="mt-p"><span class="mt-tag ${cls}">${tag}</span><span class="mt-name">${esc(p.n)}</span>` +
-          `<span class="mt-meta">${p.t} ${money(p.c)}</span><span class="mt-meta"><b>${one(pts)}</b> pts</span>` +
-          (tags.length ? `<span class="mt-chips">${chips(tags)}</span>` : "") + `</div>`;
+    // ---- The pitch: every view is the same squad view (suggested XI in
+    // formation, bench below), with that view's picks marked on it.
+    const pitchEl = document.getElementById("mt-pitch");
+    const benchEl = document.getElementById("mt-benchrow");
+    let lineup = null;            // best XI for next GW
+    let view = "cap";
+    const flipped = new Set();    // transfer cards turned over to show the buy
+
+    function miniFx(p, gw) {
+      const fx = (FIXTURES_BY_TEAM[p.t] || []).filter(f => f.gw === gw);
+      if (!fx.length) return `<span class="pc-fx blank">no game</span>`;
+      return fx.map(f => `<span class="pc-fx ${scoreTier(combo(sideOf(p), p.t, f).score)}">${f.opp} ${f.venue}</span>`).join("");
+    }
+    // One player card. o: badge, badgeCls, cls, line (html under the
+    // name, default the next fixture), val, valCls, info, flip (out id).
+    function card(p, o = {}) {
+      return `<div class="pc${o.cls ? ` ${o.cls}` : ""}" tabindex="0" data-info="${esc(o.info || explain(p, NEXT_GW))}"` +
+        `${o.flip ? ` data-flip="${o.flip}"` : ""}>` +
+        (o.badge ? `<span class="pc-badge ${o.badgeCls || ""}">${o.badge}</span>` : "") +
+        `<span class="pc-name">${esc(p.n)}</span>` +
+        (o.line != null ? o.line : miniFx(p, NEXT_GW)) +
+        `<span class="pc-val${o.valCls ? ` ${o.valCls}` : ""}">${o.val != null ? o.val : one(gwPts(p, NEXT_GW).total)}</span></div>`;
+    }
+    // deco(player, onBench) -> card options, or { as: other player, ...options }.
+    function drawPitch(deco) {
+      const byPts = (a, b) => gwPts(b, NEXT_GW).total - gwPts(a, NEXT_GW).total;
+      const draw = (p, bench) => {
+        const o = deco(p, bench) || {};
+        return card(o.as || p, o);
       };
-      el.innerHTML = moves.map(({ out, best, alts }) => {
-        const inn = best.q;
-        const outPts = sumPts(out, gws), inPts = sumPts(inn, gws);
-        const info = [
-          `${out.n} → ${inn.n}, ${range}: +${one(best.gain)} pts for your best XI`,
-          `${out.n}: ${one(outPts)} pts · ${inn.n}: ${one(inPts)} pts`,
-          `Next: ${out.n} v ${fixtureText(out, gws[0])}; ${inn.n} v ${fixtureText(inn, gws[0])}`,
-          `Bank after: ${money(team.data.bank + out.c - inn.c)}`,
-          alts.length ? `Also: ${alts.map(o => `${o.q.n} (${o.q.t} ${money(o.q.c)}, +${one(o.gain)})`).join(", ")}` : "",
-        ].filter(Boolean).join("\n");
-        const hit = best.gain > 4 ? `<span class="badge" title="Gains more than a -4 hit costs">Beats &minus;4</span>` : "";
-        return `<div class="mt-move" tabindex="0" data-info="${esc(info)}">` +
-          side2("Out", "brick", out, outPts, false) +
-          `<span class="mt-arrow" aria-hidden="true">&rarr;</span>` +
-          side2("In", "", inn, inPts, true) +
-          `<div class="mt-gain">+${one(best.gain)}<small>pts</small>${hit}</div></div>`;
-      }).join("");
+      pitchEl.innerHTML = [1, 2, 3, 4].map(pos =>
+        `<div class="pc-row">${lineup.xi.filter(p => p.p === pos).sort(byPts).map(p => draw(p, false)).join("")}</div>`
+      ).join("");
+      benchEl.innerHTML = `<span class="pc-label">Bench</span><div class="pc-row">${lineup.bench.map(p => draw(p, true)).join("")}</div>`;
     }
 
-    function renderSquad(lineup, captain) {
+    function captainPicks() {
+      const gw = NEXT_GW;
+      const ranked = [...lineup.xi].sort((a, b) => gwPts(b, gw).total - gwPts(a, gw).total);
+      const safe = ranked.find(p => p.o >= POPULAR) || ranked[0];
+      const diff = ranked.find(p => p.o < DIFFERENTIAL && p !== safe);
+      const vice = ranked.find(p => p !== safe && p !== diff);
+      return { safe, diff, vice, top: ranked[0] };
+    }
+
+    function viewCaptain() {
+      const { safe, diff, vice, top } = captainPicks();
+      const key = (badge, cls, label, p) => p
+        ? `<span class="mt-key" tabindex="0" data-info="${esc(explain(p, NEXT_GW))}"><span class="pc-badge ${cls}">${badge}</span>` +
+          `${label} <b>${esc(p.n)}</b> ${one(gwPts(p, NEXT_GW).total)}</span>`
+        : "";
+      document.getElementById("mt-cap-keys").innerHTML =
+        key("C", "c", "Safe", safe) +
+        (diff ? key("D", "d", "Differential", diff) : `<span class="mt-key muted">No differential under ${DIFFERENTIAL}% owned in your XI</span>`);
+      drawPitch((p, bench) => ({
+        badge: p === safe ? "C" : p === diff ? "D" : p === vice ? "V" : "",
+        badgeCls: p === safe ? "c" : p === diff ? "d" : "",
+        cls: p === safe ? "ring-c" : p === diff ? "ring-d" : bench ? "dim" : "",
+      }));
+      document.getElementById("mt-cap-note").textContent =
+        `Safe: owned by ${POPULAR}%+, Differential: under ${DIFFERENTIAL}%. V = vice. ` +
+        (top !== safe && top !== diff ? `Most points: ${top.n}. ` : "") + "Numbers: points next GW.";
+    }
+
+    function viewBench() {
+      // Against the line-up you had at the last deadline.
+      const startedNow = new Set(team.data.picks.filter(pk => pk.pos <= 11).map(pk => pk.el));
+      const toStart = lineup.xi.filter(p => !startedNow.has(p.id));
+      const toBench = lineup.bench.filter(p => startedNow.has(p.id));
+      const outfieldBench = lineup.bench.filter(p => p.p !== 1);
+      drawPitch((p, bench) => {
+        if (!bench) return toStart.includes(p) ? { badge: "&uarr;", badgeCls: "up", cls: "ring-up" } : {};
+        return {
+          badge: p.p === 1 ? "GK" : String(outfieldBench.indexOf(p) + 1),
+          badgeCls: toBench.includes(p) ? "down" : "b",
+          cls: toBench.includes(p) ? "ring-down" : "",
+        };
+      });
+      const swaps = toStart.map((p, i) => toBench[i] ? `start <b>${esc(p.n)}</b> for <b>${esc(toBench[i].n)}</b>` : "").filter(Boolean);
+      document.getElementById("mt-bench-note").innerHTML =
+        (swaps.length ? `Vs your GW ${team.data.gw} line-up: ${swaps.join(", ")}. ` : `Same bench as your GW ${team.data.gw} line-up. `) +
+        `Bench 1 is first sub. Numbers are points next GW.`;
+    }
+
+    function viewMoves() {
+      const { gws, moves } = findMoves(horizon, side);
+      const range = gws.length > 1 ? `GW ${gws[0]}–${gws[gws.length - 1]}` : `GW ${gws[0]}`;
+      const rank = new Map(moves.map((m, i) => [m.out.id, { ...m, i }]));
+      const best = moves[0];
+      document.getElementById("mt-move-note").innerHTML =
+        (horizon === 1 ? `<b>One-week punt</b>, ${range}. ` : `<b>Keeper</b>, ${range}. `) +
+        (best
+          ? `Red = sell &rarr; buy, + points gained${best.best.gain > 4 ? " (gold beats a &minus;4)" : ""}. Tap to flip.`
+          : `No affordable upgrade adds points to your XI. Save the transfer.`);
+      const moveInfo = m => [
+        `${m.out.n} → ${m.best.q.n}, ${range}: +${one(m.best.gain)} pts for your best XI${m.best.gain > 4 ? " (beats a −4 hit)" : ""}`,
+        `${m.out.n} (${m.out.t} ${money(m.out.c)}): ${one(sumPts(m.out, gws))} pts · ${reasons(m.out, gws).map(r => r[0]).join(", ") || "no flags"}`,
+        `${m.best.q.n} (${m.best.q.t} ${money(m.best.q.c)}): ${one(sumPts(m.best.q, gws))} pts · ${reasons(m.best.q, gws).map(r => r[0]).join(", ") || "no flags"}`,
+        `Bank after: ${money(team.data.bank + m.out.c - m.best.q.c)}`,
+        m.alts.length ? `Also: ${m.alts.map(o => `${o.q.n} (${o.q.t} ${money(o.q.c)}, +${one(o.gain)})`).join(", ")}` : "",
+      ].filter(Boolean).join("\n");
+      drawPitch(p => {
+        const m = rank.get(p.id);
+        if (!m) {
+          return {
+            cls: SIDE_POS[side].includes(p.p) ? "" : "dim",
+            val: one(sumPts(p, gws)),
+            info: `${explain(p, NEXT_GW)}\nOver ${range}: ${one(sumPts(p, gws))} pts`,
+          };
+        }
+        const gainCls = m.best.gain > 4 ? "gain hit" : "gain";
+        if (flipped.has(p.id)) {
+          const q = m.best.q;
+          return {
+            as: q, badge: "IN", badgeCls: "in", cls: "ring-in", flip: p.id,
+            line: miniFx(q, NEXT_GW), val: `+${one(m.best.gain)}`, valCls: gainCls, info: moveInfo(m),
+          };
+        }
+        return {
+          badge: String(m.i + 1), badgeCls: "out", cls: "ring-out", flip: p.id,
+          line: `<span class="pc-in">&rarr; ${esc(m.best.q.n)}</span>`,
+          val: `+${one(m.best.gain)}`, valCls: gainCls, info: moveInfo(m),
+        };
+      });
+    }
+
+    function viewSquad() {
       const gws5 = OPEN_GWS.slice(0, 5);
-      const rowOf = p => {
-        const flag = availability(p, NEXT_GW) < 1 ? `<span class="flag">${statusText(p)}</span>` : "";
-        return `<tr><td class="team-col"><span class="mt-name">${esc(p.n)}${p === captain ? `<span class="cap">C</span>` : ""}</span>` +
-          `<span class="mt-meta">${p.t} &middot; ${POS[p.p]}<span class="price"><span class="sep"> &middot; </span>${money(p.c)}</span>${flag}</span></td>` +
-          `<td>${fxPills(p, NEXT_GW)}</td>` +
-          `<td><b class="mt-pts" tabindex="0" data-info="${esc(explain(p, NEXT_GW))}">${one(gwPts(p, NEXT_GW).total)}</b></td>` +
-          `<td>${one(sumPts(p, gws5))}</td><td class="form-cell">${formBadge(p)}</td></tr>`;
-      };
-      const byPos = list => [...list].sort((a, b) => a.p - b.p || gwPts(b, NEXT_GW).total - gwPts(a, NEXT_GW).total);
-      document.getElementById("mt-squad-body").innerHTML =
-        byPos(lineup.xi).map(rowOf).join("") +
-        `<tr class="bench-row"><td colspan="5">Bench</td></tr>` +
-        lineup.bench.map(rowOf).join("");
+      drawPitch(p => {
+        const f = formOf(p);
+        const flag = availability(p, NEXT_GW) < 1;
+        return {
+          badge: flag ? "!" : f && f.state === "good" ? "&#9650;" : f && f.state === "bad" ? "&#9660;" : "",
+          badgeCls: flag ? "out" : f ? f.state : "",
+          info: `${explain(p, NEXT_GW)}\nNext 5 GWs: ${one(sumPts(p, gws5))} pts` + (f ? `\nForm: ${f.info}` : ""),
+        };
+      });
+    }
+
+    const VIEWS = { cap: viewCaptain, bench: viewBench, moves: viewMoves, squad: viewSquad };
+    function renderView() {
+      if (!team) return;
+      VIEWS[view]();
     }
 
     function renderAll() {
       document.getElementById("mt-gw-label").textContent = `· GW ${NEXT_GW}`;
-      const lineup = bestXI(team.squad, p => gwPts(p, NEXT_GW).total);
+      lineup = bestXI(team.squad, p => gwPts(p, NEXT_GW).total);
+      flipped.clear();
       renderTeamline();
-      renderCaptain(lineup.xi);
-      renderBench(lineup);
-      renderMoves();
-      const ranked = [...lineup.xi].sort((a, b) => gwPts(b, NEXT_GW).total - gwPts(a, NEXT_GW).total);
-      renderSquad(lineup, ranked.find(p => p.o >= POPULAR) || ranked[0]);
+      renderView();
     }
 
     function setStatus(text, isError) {
@@ -2689,25 +2732,43 @@
       try { localStorage.setItem("fpl-mt-h", String(horizon)); } catch (e) {}
       syncSwitches();
       toast.hidden = true;
-      if (team) renderMoves();
+      flipped.clear();
+      renderView();
     }));
     sButtons.forEach(b => b.addEventListener("click", () => {
       side = b.dataset.mtSide;
       try { localStorage.setItem("fpl-mt-side", side); } catch (e) {}
       syncSwitches();
       toast.hidden = true;
-      if (team) renderMoves();
+      flipped.clear();
+      renderView();
     }));
     syncSwitches();
-    ["mt-cap-pane", "mt-bench-pane", "mt-moves", "mt-squad"].forEach(wireInfo);
+    ["mt-pitch", "mt-benchrow", "mt-cap-keys"].forEach(wireInfo);
+    // A sell card flips to its buy and back (the popup shows either way).
+    [pitchEl, benchEl].forEach(el => {
+      const flip = target => {
+        const c = target.closest("[data-flip]");
+        if (!c) return;
+        const id = Number(c.dataset.flip);
+        if (flipped.has(id)) flipped.delete(id); else flipped.add(id);
+        renderView();
+        const again = el.querySelector(`[data-flip="${id}"]`);
+        if (again) again.focus({ preventScroll: true });
+      };
+      el.addEventListener("click", e => flip(e.target));
+      el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") flip(e.target); });
+    });
 
     // One view at a time (Captain, Bench, Transfers, Squad), remembered.
     const vButtons = [...document.querySelectorAll("[data-mt-view]")];
     function setView(v) {
+      view = v;
       vButtons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mtView === v)));
       document.querySelectorAll("[data-mt-pane]").forEach(el => { el.hidden = el.dataset.mtPane !== v; });
       toast.hidden = true;
       try { localStorage.setItem("fpl-mt-view", v); } catch (e) {}
+      renderView();
     }
     vButtons.forEach(b => b.addEventListener("click", () => setView(b.dataset.mtView)));
     let savedView = "cap";
