@@ -648,8 +648,9 @@
     <div class="section-head">
       <h2>Form</h2>
       <p class="section-note">
-        Recent xG and xGC against each team's own season average:
-        <strong>&#9650; in form</strong>, <strong>&#9660; out of form</strong>, &ndash; as usual.
+        How much better (+) or worse (&minus;) each team's recent games are
+        than its own season average, per game:
+        <strong>&#9650; in form</strong>, <strong>&#9660; out of form</strong>.
       </p>
     </div>
     <details class="how">
@@ -657,7 +658,7 @@
       <ul>
         <li><strong>All</strong>: the last 4 games against the season average. <strong>Home</strong> / <strong>Away</strong>: the last 2 games at that venue against the season home / away average.</li>
         <li>&#9650; or &#9660; when the recent average is at least 25% (and 0.2 per game) better or worse than the season one. For defence, less xGC is better.</li>
-        <li>The number on each badge is the recent average per game.</li>
+        <li>The number is the recent average minus the season average, per game. For defence it's flipped, so + always means better form (fewer xGC).</li>
       </ul>
     </details>
     <div class="seg" role="group" aria-label="Attack or defence form">
@@ -666,7 +667,7 @@
     </div>
     <div class="legend">
       <span><span class="form-badge good">&#9650;</span>In form</span>
-      <span><span class="form-badge usual">&ndash;</span>As usual</span>
+      <span><span class="form-badge usual">&plusmn;</span>As usual</span>
       <span><span class="form-badge bad">&#9660;</span>Out of form</span>
       <span class="hint">Tap a badge for details</span>
     </div>
@@ -1707,13 +1708,18 @@
       const stat = side === "atk" ? "xG" : "xGC";
       const where = scope === "overall" ? `last ${f.games} games` : `last ${f.games} ${scope} games`;
       const avg = scope === "overall" ? "season average" : `season ${scope} average`;
-      const pct = f.season > 0 ? Math.round(((f.recent - f.season) / f.season) * 100) : null;
+      // The badge shows how much better (+) or worse (-) than average:
+      // more xG is better for attack, fewer xGC for defence.
+      const raw = f.recent - f.season;
+      const better = side === "atk" ? raw : -raw;
+      const signed = (better >= 0 ? "+" : "\u2212") + Math.abs(better).toFixed(2);
+      const amount = raw === 0 ? "the same" : `${Math.abs(raw).toFixed(2)} ${raw > 0 ? "more" : "fewer"}`;
       const info =
         `${TEAM_SHORT_TO_FULL[short]} ${side === "atk" ? "attack" : "defence"}: ` +
-        `${f.recent.toFixed(2)} ${stat}/game in the ${where} vs ${f.season.toFixed(2)} ${avg}` +
-        (pct === null ? "" : ` (${pct > 0 ? "+" : ""}${pct}%)`) +
+        `${amount} ${stat}/game in the ${where} (${f.recent.toFixed(2)} vs ${f.season.toFixed(2)} ${avg})` +
         ` = ${f.state === "good" ? "in form" : f.state === "bad" ? "out of form" : "as usual"}`;
-      return `<td class="form-cell"><span class="form-badge ${f.state}" tabindex="0" title="${esc(info)}" data-info="${esc(info)}">${ARROW[f.state]} ${f.recent.toFixed(2)}</span></td>`;
+      const arrow = f.state === "usual" ? "" : `${ARROW[f.state]} `;
+      return `<td class="form-cell"><span class="form-badge ${f.state}" tabindex="0" title="${esc(info)}" data-info="${esc(info)}">${arrow}${signed}</span></td>`;
     }
     // One side at a time (Attack | Defence), so the table fits a phone.
     let side = "atk";
