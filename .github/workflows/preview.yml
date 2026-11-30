@@ -67,5 +67,7 @@ jobs:
         run: |
           mkdir -p site
           cp output/dashboard.html site/index.html
+          # api/team.js becomes the /api/team function (My Team's relay to FPL).
+          cp -r api site/
           url=$(npx --yes vercel@latest deploy site --yes --token "${{ secrets.VERCEL_TOKEN }}")
           echo "Preview: $url" | tee -a "$GITHUB_STEP_SUMMARY"

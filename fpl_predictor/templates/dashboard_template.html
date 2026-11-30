@@ -591,6 +591,194 @@
     margin: 6px 0 -8px;
   }
 
+  /* --- My Team */
+  .mt-id {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    padding: 12px 14px;
+    background: var(--paper-raised);
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+  }
+  .mt-id label {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .mt-id input {
+    width: 9.5em;
+    padding: 7px 9px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line-strong);
+    border-radius: 5px;
+  }
+  .mt-id input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+  .btn {
+    padding: 7px 16px;
+    font-family: "Source Sans 3", sans-serif;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #f5f3ec;
+    background: var(--pitch);
+    border: 0;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .btn:focus-visible, button.link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  button.link {
+    padding: 0;
+    font: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--pitch);
+    background: none;
+    border: 0;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .mt-status { margin: 0; font-size: 0.9rem; color: var(--ink-soft); }
+  .mt-status.error { color: var(--brick); font-weight: 600; }
+  .mt-status[hidden], .mt-id[hidden], #mt-body[hidden] { display: none; }
+  #mt-body { display: flex; flex-direction: column; gap: 14px; }
+  .mt-teamline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-size: 0.88rem; color: var(--ink-soft); }
+  .mt-teamline strong {
+    font-family: "Oswald", sans-serif;
+    font-size: 1.08rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .mt-rows { display: flex; flex-direction: column; }
+  .mt-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    border-top: 1px dashed var(--line);
+    cursor: pointer;
+  }
+  .mt-row:first-child { border-top: 0; padding-top: 0; }
+  .mt-row:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .mt-tag {
+    flex: none;
+    min-width: 2.4em;
+    padding: 2px 6px;
+    border-radius: 3px;
+    text-align: center;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    background: var(--pitch-tint);
+    color: var(--pitch-strong);
+  }
+  .mt-tag.gold { background: var(--gold-tint); color: var(--gold); }
+  .mt-tag.brick { background: var(--brick-tint); color: var(--brick); }
+  .mt-who { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+  .mt-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mt-meta { font-family: "IBM Plex Mono", monospace; font-size: 0.7rem; font-weight: 500; color: var(--ink-soft); white-space: nowrap; }
+  .mt-pts { margin-left: auto; font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 0.95rem; }
+  .mt-fx { display: inline-flex; gap: 4px; flex: none; }
+  .mt-fx .fx-pill { flex-direction: row; gap: 6px; min-height: 0; padding: 3px 6px; border-radius: 4px; font-size: 0.72rem; }
+  .mt-fx .fx-pill.blank { padding: 3px 0; }
+  .mt-note { margin: 0; font-size: 0.8rem; color: var(--ink-soft); }
+  .mt-note b { color: var(--ink); }
+  .mt-views { display: flex; width: 100%; max-width: 480px; }
+  .mt-views button { flex: 1 1 0; padding: 8px 4px; }
+  .seg.seg-sm button { padding: 6px 10px; font-size: 0.84rem; }
+  .mt-pane { display: flex; flex-direction: column; gap: 10px; }
+  .mt-pane[hidden] { display: none; }
+  .mt-caps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 560px; }
+  .mt-cap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 10px 12px;
+    background: var(--paper-raised);
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    cursor: pointer;
+    min-width: 0;
+  }
+  .mt-cap:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .mt-cap.empty { cursor: default; }
+  .mt-cap .mt-meta { white-space: normal; }
+  .mt-cap .mt-name { font-size: 1.05rem; max-width: 100%; }
+  .mt-cap-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; width: 100%; min-width: 0; }
+  .mt-big { font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 1.15rem; }
+  .mt-big { flex: none; }
+  .mt-big small { font-size: 0.62rem; font-weight: 500; color: var(--ink-soft); margin-left: 2px; }
+  #mt-bench { max-width: 560px; }
+  .mt-moves { display: flex; flex-direction: column; gap: 8px; max-width: 640px; }
+  .mt-move {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: start;
+    padding: 10px 12px;
+    background: var(--paper-raised);
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .mt-move:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .mt-p { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
+  .mt-p .mt-name { max-width: 100%; }
+  .mt-p .mt-meta { white-space: normal; }
+  .mt-p .mt-meta b { color: var(--ink); }
+  .mt-chips { display: flex; flex-wrap: wrap; gap: 3px; }
+  .mt-arrow { align-self: center; color: var(--ink-soft); font-size: 1.1rem; }
+  .mt-gain {
+    align-self: center;
+    text-align: right;
+    font-family: "IBM Plex Mono", monospace;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--pitch);
+  }
+  .mt-gain small { display: block; font-size: 0.62rem; font-weight: 500; color: var(--ink-soft); }
+  .mt-gain .badge { margin: 4px 0 0; white-space: nowrap; }
+  .chip {
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.62rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .chip.neg { background: var(--brick-tint); color: var(--brick); }
+  .chip.pos { background: var(--pitch-tint); color: var(--pitch-strong); }
+  .mt-empty { margin: 0; padding: 12px; font-size: 0.9rem; color: var(--ink-soft); background: var(--paper-raised); border: 1px dashed var(--line-strong); border-radius: 8px; }
+  #mt-squad td.team-col .mt-name { display: block; }
+  #mt-squad td.team-col { min-width: 0; }
+  #mt-squad .mt-fx { flex-direction: column; }
+  #mt-squad .mt-meta .flag { display: block; }
+  #mt-squad td { text-align: center; }
+  #mt-squad td.team-col { text-align: left; }
+  #mt-squad tr.bench-row td {
+    padding: 4px 10px;
+    text-align: left;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    background: var(--paper);
+  }
+  #mt-squad .cap { margin-left: 4px; padding: 0 4px; border-radius: 3px; font-size: 0.66rem; font-family: "IBM Plex Mono", monospace; background: var(--ink); color: var(--paper); }
+  #mt-squad .flag { color: var(--brick); font-weight: 600; }
+
   /* --- phones (last, so it wins over the rules above): shorter header, one-row controls, short team codes in grids */
   .name-short { display: none; }
   @media (max-width: 560px) {
@@ -611,6 +799,16 @@
     #form-tbl td, #form-tbl th { padding-left: 4px; padding-right: 4px; }
     #form-tbl td.team-col, #form-tbl th:first-child { padding-left: 10px; }
     #form-tbl .form-badge { min-width: 0; padding: 3px 4px; font-size: 0.72rem; }
+    #mt-squad td, #mt-squad th { padding-left: 5px; padding-right: 5px; }
+    #mt-squad td.team-col, #mt-squad th:first-child { padding-left: 10px; }
+    #mt-squad .form-badge { min-width: 0; padding: 3px 4px; font-size: 0.72rem; }
+    #mt-squad .mt-fx .fx-pill { flex-direction: column; gap: 1px; padding: 3px 5px; }
+    #mt-squad .mt-meta { white-space: normal; }
+    #mt-squad .mt-meta .price { display: block; }
+    #mt-squad .mt-meta .sep { display: none; }
+    #mt-squad .mt-name { max-width: 7.5em; }
+    .mt-caps { grid-template-columns: minmax(0, 1fr); }
+    .mt-id input { flex: 1 1 8em; }
   }
 
   /* --- phones: a bottom navigation bar instead of the top tabs; Table and
@@ -708,20 +906,21 @@
   <button type="button" data-tab="next">
     <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Next GW
   </button>
+  <button type="button" data-tab="myteam">
+    <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3L3 6l2 4 2-1v12h10V9l2 1 2-4-5-3c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3z"/></svg></span>My Team
+  </button>
   <button type="button" data-tab="form">
     <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span>Form
   </button>
   <button type="button" data-tab="tickers">
     <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></svg></span>Tickers
   </button>
-  <button type="button" data-tab="chips">
-    <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></span>Chips
-  </button>
   <button type="button" id="nav-more" aria-haspopup="true" aria-expanded="false" aria-controls="more-menu">
     <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="dot-fill" cx="5" cy="12" r="1.8"/><circle class="dot-fill" cx="12" cy="12" r="1.8"/><circle class="dot-fill" cx="19" cy="12" r="1.8"/></svg></span>More
   </button>
 </nav>
 <div class="more-menu" id="more-menu" hidden>
+  <button type="button" data-tab="chips">Chip Planner</button>
   <button type="button" data-tab="table">League table</button>
   <button type="button" data-tab="split">Home / Away</button>
 </div>
@@ -739,6 +938,7 @@
 
   <nav class="tabs" role="tablist" aria-label="Dashboard sections">
     <button role="tab" id="tab-next" data-tab="next" aria-controls="panel-next">Next GW</button>
+    <button role="tab" id="tab-myteam" data-tab="myteam" aria-controls="panel-myteam">My Team</button>
     <button role="tab" id="tab-form" data-tab="form" aria-controls="panel-form">Form</button>
     <button role="tab" id="tab-tickers" data-tab="tickers" aria-controls="panel-tickers">Tickers</button>
     <button role="tab" id="tab-chips" data-tab="chips" aria-controls="panel-chips">Chip Planner</button>
@@ -1056,6 +1256,81 @@
         <thead><tr id="next-head"></tr></thead>
         <tbody id="next-tbody"></tbody>
       </table>
+    </div>
+  </section>
+  </div>
+
+  <div class="panel" id="panel-myteam" data-panel="myteam" role="tabpanel" aria-labelledby="tab-myteam" hidden>
+  <section class="block">
+    <div class="section-head">
+      <h2>My Team <span id="mt-gw-label"></span></h2>
+      <p class="section-note">
+        Your squad's captain, bench and transfers, in expected points
+        (<strong>pts</strong>). Tap anything for the numbers.
+      </p>
+    </div>
+    <details class="how">
+      <summary>How it's worked out</summary>
+      <ul>
+        <li><strong>Points</strong> per game: playing time &times; the player's xG and xA per 90 (recent 4 games count 40%), scaled by how leaky the opponent is at that venue, plus clean-sheet chance, defensive contributions and saves. Injuries and suspensions from FPL's news.</li>
+        <li><strong>Captain</strong>: most points next GW. <strong>Safe</strong> is the best pick owned by 15%+ of managers; <strong>Differential</strong> the best one under 10%.</li>
+        <li><strong>Bench</strong>: the 4 who add least next GW, keeping a legal formation.</li>
+        <li><strong>Transfers</strong>: same position, affordable with the sale price plus bank, max 3 per club. The gain only counts points that reach your best XI, so upgrading a benchwarmer scores little. <strong>Next GW</strong> is a one-week punt; <strong>3 / 5 GWs</strong> finds a keeper.</li>
+        <li>Prices are FPL's current ones; your actual sale price can be a little lower. Bonus points aren't counted.</li>
+      </ul>
+    </details>
+    <form class="mt-id" id="mt-form" autocomplete="off">
+      <label for="mt-id">FPL team ID</label>
+      <input id="mt-id" name="id" inputmode="numeric" pattern="[0-9]*" maxlength="10" placeholder="e.g. 1234567" required>
+      <button type="submit" class="btn">Load</button>
+      <button type="button" class="link" id="mt-where">Where's my ID?</button>
+    </form>
+    <p class="mt-status" id="mt-status" role="status" hidden></p>
+    <div id="mt-body" hidden>
+      <div class="mt-teamline" id="mt-teamline"></div>
+      <div class="seg mt-views" role="group" aria-label="My Team view">
+        <button type="button" data-mt-view="cap" aria-pressed="true">Captain</button>
+        <button type="button" data-mt-view="bench" aria-pressed="false">Bench</button>
+        <button type="button" data-mt-view="moves" aria-pressed="false">Transfers</button>
+        <button type="button" data-mt-view="squad" aria-pressed="false">Squad</button>
+      </div>
+      <div class="mt-pane" data-mt-pane="cap" id="mt-cap-pane">
+        <div class="mt-caps" id="mt-captain"></div>
+        <p class="mt-note" id="mt-cap-note"></p>
+      </div>
+      <div class="mt-pane" data-mt-pane="bench" id="mt-bench-pane" hidden>
+        <div class="mt-rows" id="mt-bench"></div>
+        <p class="mt-note" id="mt-bench-note"></p>
+      </div>
+      <div class="mt-pane" data-mt-pane="moves" id="mt-moves-pane" hidden>
+        <div class="mode-row">
+          <div class="seg seg-sm" role="group" aria-label="How far ahead">
+            <button type="button" data-mt-h="1" aria-pressed="true">Next GW</button>
+            <button type="button" data-mt-h="3" aria-pressed="false">3 GWs</button>
+            <button type="button" data-mt-h="5" aria-pressed="false">5 GWs</button>
+          </div>
+          <div class="seg seg-sm" role="group" aria-label="Which positions">
+            <button type="button" data-mt-side="atk" aria-pressed="true">MID/FWD</button>
+            <button type="button" data-mt-side="def" aria-pressed="false">GK/DEF</button>
+          </div>
+        </div>
+        <p class="mt-note" id="mt-move-note"></p>
+        <div class="mt-moves" id="mt-moves"></div>
+      </div>
+      <div class="mt-pane" data-mt-pane="squad" id="mt-squad-pane" hidden>
+        <div class="table-wrap">
+          <table class="combo-table" id="mt-squad">
+            <thead><tr>
+              <th style="text-align:left;cursor:default">Player</th>
+              <th style="cursor:default" title="Next GW combo: the player's team (attack for MID/FWD, defence for GK/DEF) vs the opponent">Next</th>
+              <th style="cursor:default" title="Expected points next gameweek">Pts</th>
+              <th style="cursor:default" title="Expected points over the next 5 gameweeks">5 GW</th>
+              <th style="cursor:default" title="Recent form vs season average: the player's xG+xA per 90 (MID/FWD) or the club's xGC per game (GK/DEF)">Form</th>
+            </tr></thead>
+            <tbody id="mt-squad-body"></tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </section>
   </div>
@@ -1863,6 +2138,516 @@
     wireSort(headEl, state, { team: "ascending" }, render);
     wireInfo("form-tbl");
     render();
+  })();
+
+  // ---------------------------------------------------------------------
+  // My Team: a visitor's FPL squad (through /api/team, see api/team.js)
+  // turned into captain, bench and transfer picks. Each player's expected
+  // points per fixture come from their own rates (players.py, at build
+  // time) and the same home/away team xG as the rest of the page.
+  // ---------------------------------------------------------------------
+  const PLAYERS = [];
+  (function setupMyTeam() {
+    const form = document.getElementById("mt-form");
+    const input = document.getElementById("mt-id");
+    const statusEl = document.getElementById("mt-status");
+    const body = document.getElementById("mt-body");
+    const POS = { 1: "GK", 2: "DEF", 3: "MID", 4: "FWD" };
+    const GOAL_PTS = { 1: 6, 2: 6, 3: 5, 4: 4 };
+    const CS_PTS = { 1: 4, 2: 4, 3: 1, 4: 0 };
+    const DC_LINE = { 2: 10, 3: 12, 4: 12 }; // defensive contributions worth 2 pts
+    const RECENT_SHARE = 0.4;                // weight of the last 4 games in xG/xA rates
+    const POPULAR = 15, DIFFERENTIAL = 10;   // ownership %, for the captain picks
+    const FORM_STEP = 0.2;                   // xG+xA per 90 change that counts as form
+    const SIDE_POS = { atk: [3, 4], def: [1, 2] };
+    const BY_ID = new Map(PLAYERS.map(p => [p.id, p]));
+    const sideOf = p => (p.p >= 3 ? "atk" : "def");
+    const money = v => `£${v.toFixed(1)}m`;
+    const one = v => v.toFixed(1);
+    const mean = a => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length);
+
+    // Team xG / xGC per game at each venue, pulled toward the team's overall
+    // rate (a venue is only half the games): SHRINK games' worth of it.
+    const SHRINK = 3;
+    const OVERALL = Object.fromEntries(DATA.map(r => [r.short, r]));
+    const RATES = Object.fromEntries(HOME_AWAY.map(r => {
+      const o = OVERALL[r.short] || {};
+      const xg = o.xGPerMatch || 0, xgc = o.xGCPerMatch || 0;
+      const pull = (v, g, base) => ((v || 0) * g + base * SHRINK) / (g + SHRINK);
+      return [r.short, {
+        xg, xgc,
+        H: { xg: pull(r.homeXGPerMatch, r.homeG, xg), xgc: pull(r.homeXGCPerMatch, r.homeG, xgc) },
+        A: { xg: pull(r.awayXGPerMatch, r.awayG, xg), xgc: pull(r.awayXGCPerMatch, r.awayG, xgc) },
+      }];
+    }));
+    const AVG = Object.fromEntries(["H", "A"].map(v => [v, {
+      xg: mean(Object.values(RATES).map(r => r[v].xg)) || 1.3,
+      xgc: mean(Object.values(RATES).map(r => r[v].xgc)) || 1.3,
+    }]));
+    const clamp = v => Math.min(2.5, Math.max(0.4, v));
+    // One fixture's read: expected goals for and against, and how that
+    // compares with the team's average game (A for attack, D for shots faced).
+    function read(short, f) {
+      const own = RATES[short], opp = RATES[f.opp];
+      if (!own || !opp) return { A: 1, D: 1, against: 1.3, cs: Math.exp(-1.3) };
+      const v = f.venue, ov = v === "H" ? "A" : "H";
+      const forGoals = own[v].xg * (opp[ov].xgc / AVG[ov].xgc);
+      const against = own[v].xgc * (opp[ov].xg / AVG[ov].xg);
+      return {
+        A: own.xg > 0 ? clamp(forGoals / own.xg) : 1,
+        D: own.xgc > 0 ? clamp(against / own.xgc) : 1,
+        against,
+        cs: Math.exp(-against),
+      };
+    }
+    function poisson(lam, k) {
+      let p = Math.exp(-lam);
+      for (let i = 1; i <= k; i++) p *= lam / i;
+      return p;
+    }
+    // Expected floor(X / step) for X ~ Poisson(lam): -1 per 2 conceded, +1 per 3 saves.
+    function perStep(lam, step) {
+      let e = 0;
+      for (let k = step; k <= 25; k++) e += Math.floor(k / step) * poisson(lam, k);
+      return e;
+    }
+    function atLeast(lam, n) {
+      let below = 0;
+      for (let k = 0; k < n; k++) below += poisson(lam, k);
+      return Math.max(0, 1 - below);
+    }
+
+    // Chance of being available in a gameweek: FPL's own % for the next one;
+    // later ones use a return date in the news ("Expected back 13 Dec"),
+    // else doubtful players are assumed fine and the rest stay as now.
+    const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+    function backDate(news) {
+      const m = /(?:back|until|return)\D{0,12}(\d{1,2})\s+([a-z]{3})/i.exec(news || "");
+      const month = m ? MONTHS.indexOf(m[2].toLowerCase()) : -1;
+      if (month < 0) return null;
+      const now = new Date();
+      const d = new Date(Date.UTC(now.getUTCFullYear(), month, Number(m[1])));
+      if (d.getTime() < now.getTime() - 120 * 864e5) d.setUTCFullYear(d.getUTCFullYear() + 1);
+      return d.getTime();
+    }
+    function availability(p, gw) {
+      if (p.st === "u" || p.st === "n") return 0;
+      if (p.ch == null) return p.st === "a" ? 1 : 0;
+      if (gw === NEXT_GW) return p.ch / 100;
+      const back = backDate(p.nw), deadline = Date.parse(GW_DEADLINES[gw] || "");
+      if (back && deadline) return deadline >= back ? 1 : 0;
+      return p.st === "d" ? 1 : p.ch / 100;
+    }
+    const STATUS = { i: "Injured", s: "Suspended", u: "Unavailable", n: "Unavailable", d: "Doubtful" };
+    const statusText = p => (STATUS[p.st] || "Doubtful") + (p.ch != null && p.ch > 0 ? ` ${p.ch}%` : "");
+
+    const rate = (season, recent) => (recent == null ? season : (1 - RECENT_SHARE) * season + RECENT_SHARE * recent);
+    // Expected points in one fixture, by source, before availability.
+    function fixtureParts(p, f) {
+      const r = read(p.t, f);
+      const m = p.m;
+      const p60 = Math.min(1, m * 1.15), pApp = Math.min(1, m * 1.6);
+      return {
+        playing: pApp + p60,
+        goals: m * rate(p.g, p.rg) * r.A * GOAL_PTS[p.p],
+        assists: m * rate(p.a, p.ra) * r.A * 3,
+        "clean sheet": p60 * r.cs * CS_PTS[p.p],
+        conceded: p.p <= 2 ? -p60 * perStep(r.against, 2) : 0,
+        saves: p.p === 1 ? perStep(m * p.sv * r.D, 3) : 0,
+        "def. contributions": p.p > 1 && p.dc != null ? 2 * p60 * atLeast(p.dc, DC_LINE[p.p]) : 0,
+      };
+    }
+    const ptsCache = new Map();
+    function gwPts(p, gw) {
+      const key = p.id * 100 + gw;
+      if (ptsCache.has(key)) return ptsCache.get(key);
+      const av = availability(p, gw);
+      const games = (FIXTURES_BY_TEAM[p.t] || []).filter(f => f.gw === gw).map(f => {
+        const parts = fixtureParts(p, f);
+        return { f, parts, sum: av * Object.values(parts).reduce((a, b) => a + b, 0) };
+      });
+      const out = { total: games.reduce((a, g) => a + g.sum, 0), games, av };
+      ptsCache.set(key, out);
+      return out;
+    }
+    const sumPts = (p, gws) => gws.reduce((acc, g) => acc + gwPts(p, g).total, 0);
+
+    // The best legal XI by points (1 GK; 3-5 DEF, 2-5 MID, 1-3 FWD), trying
+    // every way of benching the spare outfielders.
+    const LIMITS = { 2: [3, 5], 3: [2, 5], 4: [1, 3] };
+    function bestXI(squad, val) {
+      const gks = squad.filter(p => p.p === 1).sort((a, b) => val(b) - val(a));
+      const outf = squad.filter(p => p.p !== 1);
+      const spare = Math.max(0, outf.length - 10);
+      const vals = outf.map(val);
+      let best = null;
+      const benched = [];
+      (function choose(start) {
+        if (benched.length === spare) {
+          const n = { 2: 0, 3: 0, 4: 0 };
+          let total = 0;
+          outf.forEach((p, i) => { if (!benched.includes(i)) { n[p.p]++; total += vals[i]; } });
+          if (Object.entries(LIMITS).some(([pos, [lo, hi]]) => n[pos] < lo || n[pos] > hi)) return;
+          if (!best || total > best.total + 1e-9) best = { total, benched: [...benched] };
+          return;
+        }
+        for (let i = start; i < outf.length; i++) { benched.push(i); choose(i + 1); benched.pop(); }
+      })(0);
+      const benchIdx = best ? best.benched : outf.map((_, i) => i).slice(10);
+      const starters = outf.filter((_, i) => !benchIdx.includes(i));
+      const subs = outf.filter((_, i) => benchIdx.includes(i)).sort((a, b) => val(b) - val(a));
+      return {
+        xi: [...gks.slice(0, 1), ...starters],
+        bench: [...gks.slice(1), ...subs],
+        total: (gks[0] ? val(gks[0]) : 0) + starters.reduce((a, p) => a + val(p), 0),
+      };
+    }
+
+    // Form: the player's xG+xA per 90 lately vs the season (MID/FWD), or
+    // the club's defence form from the Form tab (GK/DEF). + is better.
+    function formOf(p) {
+      if (p.p >= 3) {
+        if (p.rg == null) return null;
+        const recent = p.rg + p.ra, season = p.g + p.a, diff = recent - season;
+        return {
+          diff,
+          state: diff >= FORM_STEP ? "good" : diff <= -FORM_STEP ? "bad" : "usual",
+          info: `${p.n}: ${recent.toFixed(2)} xG+xA per 90 in the last 4 games vs ${season.toFixed(2)} this season`,
+        };
+      }
+      const f = FORM[p.t]?.def?.overall;
+      if (!f || !f.state) return null;
+      return {
+        diff: f.season - f.recent,
+        state: f.state,
+        info: `${TEAM_SHORT_TO_FULL[p.t]} defence: ${f.recent.toFixed(2)} xGC per game in the last 4 vs ${f.season.toFixed(2)} this season`,
+      };
+    }
+    function formBadge(p) {
+      const f = formOf(p);
+      if (!f) return `<span class="form-badge none" title="Not enough minutes yet">&mdash;</span>`;
+      const arrow = f.state === "good" ? "&#9650; " : f.state === "bad" ? "&#9660; " : "";
+      const signed = (f.diff >= 0 ? "+" : "−") + Math.abs(f.diff).toFixed(2);
+      return `<span class="form-badge ${f.state}" tabindex="0" data-info="${esc(f.info)}">${arrow}${signed}</span>`;
+    }
+    // Short reasons for a player over some gameweeks: [text, good?].
+    function reasons(p, gws) {
+      const tags = [];
+      if (availability(p, gws[0]) < 1) tags.push([statusText(p), false]);
+      else if (p.m < 0.5) tags.push(["Few minutes", false]);
+      const f = formOf(p);
+      if (f && f.state !== "usual") tags.push([f.state === "good" ? "▲ Form" : "▼ Form", f.state === "good"]);
+      const scores = gws.flatMap(g => (FIXTURES_BY_TEAM[p.t] || []).filter(x => x.gw === g).map(x => combo(sideOf(p), p.t, x).score));
+      const single = gws.length === 1;
+      if (scores.length > gws.length) tags.push([single ? "Double" : `${scores.length} games`, true]);
+      if (scores.length < gws.length) tags.push([single ? "No game" : `${gws.length - scores.length} blank`, false]);
+      const avg = mean(scores);
+      if (scores.length && avg >= 7) tags.push([single ? "Good fixture" : "Good run", true]);
+      if (scores.length && avg <= 5) tags.push([single ? "Tough fixture" : "Tough run", false]);
+      return tags;
+    }
+    const chips = tags => tags.map(([t, good]) => `<span class="chip ${good ? "pos" : "neg"}">${t}</span>`).join("");
+    function fixtureText(p, gw) {
+      const fx = (FIXTURES_BY_TEAM[p.t] || []).filter(f => f.gw === gw);
+      return fx.length ? fx.map(f => `${f.opp} (${f.venue})`).join(" + ") : "no game";
+    }
+    // Popup text: where a player's points come from.
+    function explain(p, gw) {
+      const r = gwPts(p, gw);
+      const lines = [`${p.n} (${p.t}, ${POS[p.p]}) v ${fixtureText(p, gw)}: ${one(r.total)} pts in GW ${gw}`];
+      r.games.forEach(g => {
+        const bits = Object.entries(g.parts).filter(([, v]) => Math.abs(v) >= 0.05)
+          .map(([k, v]) => `${v < 0 ? "−" : ""}${one(Math.abs(v))} ${k}`);
+        lines.push(`${r.games.length > 1 ? `v ${g.f.opp}: ` : ""}${bits.join(" + ")}`);
+      });
+      if (r.av < 1) lines.push(`× ${Math.round(r.av * 100)}% chance of playing (${statusText(p)}${p.nw ? `: ${p.nw}` : ""})`);
+      lines.push(`Owned by ${p.o}% · plays ${Math.round(p.m * 100)}% of minutes lately`);
+      return lines.join("\n");
+    }
+    function fxPills(p, gw) {
+      const fx = (FIXTURES_BY_TEAM[p.t] || []).filter(f => f.gw === gw);
+      if (!fx.length) return `<span class="mt-fx"><span class="fx-pill blank">no game</span></span>`;
+      return `<span class="mt-fx">${fx.map(f => comboPill(combo(sideOf(p), p.t, f), true).replace(/<div/g, "<span").replace(/<\/div>/g, "</span>")).join("")}</span>`;
+    }
+
+    // ---- state
+    let team = null;          // { data, squad, missing }
+    let horizon = 1, side = "atk";
+    try {
+      horizon = [1, 3, 5].includes(Number(localStorage.getItem("fpl-mt-h"))) ? Number(localStorage.getItem("fpl-mt-h")) : 1;
+      side = localStorage.getItem("fpl-mt-side") === "def" ? "def" : "atk";
+    } catch (e) {}
+    const moveCache = new Map();
+
+    function renderTeamline() {
+      const d = team.data;
+      const bits = [
+        `<strong>${esc(d.name)}</strong>`,
+        `<span>GW ${d.gw} squad &middot; ${money(d.bank)} in the bank</span>`,
+        d.freeHitReverted ? `<span>(after the Free Hit, back to the GW ${d.gw - 1} squad)</span>` : "",
+        team.missing ? `<span class="flag">${team.missing} player(s) not found</span>` : "",
+        `<button type="button" class="link" id="mt-change">Change team</button>`,
+      ];
+      document.getElementById("mt-teamline").innerHTML = bits.join("");
+      document.getElementById("mt-change").addEventListener("click", () => {
+        form.hidden = false;
+        input.focus();
+        input.select();
+      });
+    }
+
+    function row(tag, tagCls, p, gw, note) {
+      return `<div class="mt-row" tabindex="0" data-info="${esc(explain(p, gw))}">` +
+        `<span class="mt-tag ${tagCls}">${tag}</span>` +
+        `<span class="mt-who"><span class="mt-name">${esc(p.n)}</span><span class="mt-meta">${p.t} &middot; ${note}</span></span>` +
+        `${fxPills(p, gw)}<span class="mt-pts">${one(gwPts(p, gw).total)}</span></div>`;
+    }
+
+    // Two side-by-side cards: the safe (popular) captain and a differential.
+    function capCard(label, cls, p, gw) {
+      return `<div class="mt-cap" tabindex="0" data-info="${esc(explain(p, gw))}">` +
+        `<span class="mt-tag ${cls}">${label}</span>` +
+        `<span class="mt-cap-top"><span class="mt-name">${esc(p.n)}</span>` +
+        `<span class="mt-big">${one(gwPts(p, gw).total)}<small>pts</small></span></span>` +
+        `<span class="mt-meta">${p.t} &middot; ${p.o}% owned</span>${fxPills(p, gw)}</div>`;
+    }
+    function renderCaptain(xi) {
+      const gw = NEXT_GW;
+      const ranked = [...xi].sort((a, b) => gwPts(b, gw).total - gwPts(a, gw).total);
+      const safe = ranked.find(p => p.o >= POPULAR) || ranked[0];
+      const diff = ranked.find(p => p.o < DIFFERENTIAL && p !== safe);
+      const vice = ranked.find(p => p !== safe);
+      document.getElementById("mt-captain").innerHTML =
+        capCard("Safe", "", safe, gw) +
+        (diff
+          ? capCard("Differential", "gold", diff, gw)
+          : `<div class="mt-cap empty"><span class="mt-tag gold">Differential</span><span class="mt-meta">None under ${DIFFERENTIAL}% owned in your XI</span></div>`);
+      const notes = [];
+      if (vice) notes.push(`Vice: <b>${esc(vice.n)}</b>`);
+      if (ranked[0] !== safe && ranked[0] !== diff) notes.push(`most points: <b>${esc(ranked[0].n)}</b>`);
+      notes.push("tap a card for the breakdown");
+      document.getElementById("mt-cap-note").innerHTML = notes.join(" &middot; ");
+    }
+
+    function renderBench(lineup) {
+      const gw = NEXT_GW;
+      document.getElementById("mt-bench").innerHTML = lineup.bench.map(p => {
+        const tag = p.p === 1 ? "GK" : String(lineup.bench.filter(q => q.p !== 1).indexOf(p) + 1);
+        const why = reasons(p, [gw]).filter(([, good]) => !good).map(([t]) => t)[0];
+        return row(tag, p.p === 1 ? "" : "brick", p, gw, why || POS[p.p]);
+      }).join("");
+      // Against the line-up you had at the last deadline.
+      const startedNow = new Set(team.data.picks.filter(pk => pk.pos <= 11).map(pk => pk.el));
+      const toStart = lineup.xi.filter(p => !startedNow.has(p.id));
+      const toBench = lineup.bench.filter(p => startedNow.has(p.id));
+      const swaps = toStart.map((p, i) => toBench[i] ? `start <b>${esc(p.n)}</b> for <b>${esc(toBench[i].n)}</b>` : "").filter(Boolean);
+      document.getElementById("mt-bench-note").innerHTML = (swaps.length
+        ? `Vs your GW ${team.data.gw} line-up: ${swaps.join(", ")}.`
+        : `Same bench as your GW ${team.data.gw} line-up.`) + " Bench order is first sub first.";
+    }
+
+    // Transfers for one side over the next n gameweeks: for each squad
+    // player, the best affordable replacement in the same position, scored
+    // by how much it adds to the best XI's points (so a benchwarmer upgrade
+    // counts for little). The 3 biggest gains, one per player sold.
+    function findMoves(n, s) {
+      const key = `${n}|${s}`;
+      if (moveCache.has(key)) return moveCache.get(key);
+      const gws = OPEN_GWS.slice(0, n);
+      const squad = team.squad;
+      const xiPts = sq => gws.reduce((acc, g) => acc + bestXI(sq, p => gwPts(p, g).total).total, 0);
+      const base = xiPts(squad);
+      const owned = new Set(squad.map(p => p.id));
+      const clubs = {};
+      squad.forEach(p => { clubs[p.t] = (clubs[p.t] || 0) + 1; });
+      const moves = [];
+      for (const out of squad.filter(p => SIDE_POS[s].includes(p.p))) {
+        const budget = out.c + team.data.bank + 1e-6;
+        const options = PLAYERS
+          .filter(q => q.p === out.p && !owned.has(q.id) && q.c <= budget && q.m > 0 &&
+            (q.t === out.t || (clubs[q.t] || 0) < 3))
+          .map(q => ({ q, raw: sumPts(q, gws) }))
+          .sort((a, b) => b.raw - a.raw)
+          .slice(0, 10)
+          .map(({ q }) => ({ q, gain: xiPts(squad.map(p => (p === out ? q : p))) - base }))
+          .filter(o => o.gain >= 0.1)
+          .sort((a, b) => b.gain - a.gain || a.q.c - b.q.c);
+        if (options.length) moves.push({ out, options });
+      }
+      moves.sort((a, b) => b.options[0].gain - a.options[0].gain);
+      const bought = new Set(), picked = [];
+      for (const m of moves) {
+        const left = m.options.filter(o => !bought.has(o.q.id));
+        if (!left.length) continue;
+        bought.add(left[0].q.id);
+        picked.push({ out: m.out, best: left[0], alts: left.slice(1, 3) });
+      }
+      picked.sort((a, b) => b.best.gain - a.best.gain);
+      const result = { gws, moves: picked.slice(0, 3) };
+      moveCache.set(key, result);
+      return result;
+    }
+
+    function renderMoves() {
+      const { gws, moves } = findMoves(horizon, side);
+      const range = gws.length > 1 ? `GW ${gws[0]}–${gws[gws.length - 1]}` : `GW ${gws[0]}`;
+      document.getElementById("mt-move-note").innerHTML = horizon === 1
+        ? `<b>One-week punt</b> for ${range}. A gain over 4 beats a &minus;4 hit.`
+        : `<b>Keeper</b> to hold over ${range}.`;
+      const el = document.getElementById("mt-moves");
+      if (!moves.length) {
+        el.innerHTML = `<p class="mt-empty">No affordable upgrade adds points to your XI over ${range}. Save the transfer.</p>`;
+        return;
+      }
+      // Out and in side by side, each with its two most telling reasons;
+      // alternatives and the sums are in the tap-for-details popup.
+      const side2 = (tag, cls, p, pts, good) => {
+        const tags = reasons(p, gws).sort((x, y) => (x[1] === good ? 0 : 1) - (y[1] === good ? 0 : 1)).slice(0, 2);
+        return `<div class="mt-p"><span class="mt-tag ${cls}">${tag}</span><span class="mt-name">${esc(p.n)}</span>` +
+          `<span class="mt-meta">${p.t} ${money(p.c)}</span><span class="mt-meta"><b>${one(pts)}</b> pts</span>` +
+          (tags.length ? `<span class="mt-chips">${chips(tags)}</span>` : "") + `</div>`;
+      };
+      el.innerHTML = moves.map(({ out, best, alts }) => {
+        const inn = best.q;
+        const outPts = sumPts(out, gws), inPts = sumPts(inn, gws);
+        const info = [
+          `${out.n} → ${inn.n}, ${range}: +${one(best.gain)} pts for your best XI`,
+          `${out.n}: ${one(outPts)} pts · ${inn.n}: ${one(inPts)} pts`,
+          `Next: ${out.n} v ${fixtureText(out, gws[0])}; ${inn.n} v ${fixtureText(inn, gws[0])}`,
+          `Bank after: ${money(team.data.bank + out.c - inn.c)}`,
+          alts.length ? `Also: ${alts.map(o => `${o.q.n} (${o.q.t} ${money(o.q.c)}, +${one(o.gain)})`).join(", ")}` : "",
+        ].filter(Boolean).join("\n");
+        const hit = best.gain > 4 ? `<span class="badge" title="Gains more than a -4 hit costs">Beats &minus;4</span>` : "";
+        return `<div class="mt-move" tabindex="0" data-info="${esc(info)}">` +
+          side2("Out", "brick", out, outPts, false) +
+          `<span class="mt-arrow" aria-hidden="true">&rarr;</span>` +
+          side2("In", "", inn, inPts, true) +
+          `<div class="mt-gain">+${one(best.gain)}<small>pts</small>${hit}</div></div>`;
+      }).join("");
+    }
+
+    function renderSquad(lineup, captain) {
+      const gws5 = OPEN_GWS.slice(0, 5);
+      const rowOf = p => {
+        const flag = availability(p, NEXT_GW) < 1 ? `<span class="flag">${statusText(p)}</span>` : "";
+        return `<tr><td class="team-col"><span class="mt-name">${esc(p.n)}${p === captain ? `<span class="cap">C</span>` : ""}</span>` +
+          `<span class="mt-meta">${p.t} &middot; ${POS[p.p]}<span class="price"><span class="sep"> &middot; </span>${money(p.c)}</span>${flag}</span></td>` +
+          `<td>${fxPills(p, NEXT_GW)}</td>` +
+          `<td><b class="mt-pts" tabindex="0" data-info="${esc(explain(p, NEXT_GW))}">${one(gwPts(p, NEXT_GW).total)}</b></td>` +
+          `<td>${one(sumPts(p, gws5))}</td><td class="form-cell">${formBadge(p)}</td></tr>`;
+      };
+      const byPos = list => [...list].sort((a, b) => a.p - b.p || gwPts(b, NEXT_GW).total - gwPts(a, NEXT_GW).total);
+      document.getElementById("mt-squad-body").innerHTML =
+        byPos(lineup.xi).map(rowOf).join("") +
+        `<tr class="bench-row"><td colspan="5">Bench</td></tr>` +
+        lineup.bench.map(rowOf).join("");
+    }
+
+    function renderAll() {
+      document.getElementById("mt-gw-label").textContent = `· GW ${NEXT_GW}`;
+      const lineup = bestXI(team.squad, p => gwPts(p, NEXT_GW).total);
+      renderTeamline();
+      renderCaptain(lineup.xi);
+      renderBench(lineup);
+      renderMoves();
+      const ranked = [...lineup.xi].sort((a, b) => gwPts(b, NEXT_GW).total - gwPts(a, NEXT_GW).total);
+      renderSquad(lineup, ranked.find(p => p.o >= POPULAR) || ranked[0]);
+    }
+
+    function setStatus(text, isError) {
+      statusEl.textContent = text;
+      statusEl.hidden = !text;
+      statusEl.classList.toggle("error", !!isError);
+    }
+
+    function show(data) {
+      const squad = data.picks.map(pk => BY_ID.get(pk.el)).filter(Boolean);
+      team = { data, squad, missing: data.picks.length - squad.length };
+      moveCache.clear();
+      form.hidden = true;
+      body.hidden = false;
+      renderAll();
+    }
+
+    async function load(id, quiet) {
+      if (!quiet) setStatus("Loading your team…");
+      try {
+        const resp = await fetch(`/api/team?id=${encodeURIComponent(id)}`);
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || !Array.isArray(data.picks)) throw new Error(data.error || "Couldn't load that team.");
+        try {
+          localStorage.setItem("fpl-team-id", id);
+          localStorage.setItem("fpl-team-data", JSON.stringify(data));
+        } catch (e) {}
+        setStatus("");
+        show(data);
+      } catch (e) {
+        if (quiet) return; // keep showing the saved copy
+        setStatus(e instanceof TypeError ? "Couldn't reach the team service. Try again in a minute." : e.message, true);
+      }
+    }
+
+    if (NEXT_GW === undefined) {
+      form.hidden = true;
+      setStatus("No fixtures left this season.");
+      return;
+    }
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      const id = input.value.replace(/\D/g, "");
+      if (!id) { setStatus("Type your team ID (numbers only).", true); return; }
+      load(id, false);
+    });
+    document.getElementById("mt-where").addEventListener("click", () => {
+      showToast("On the FPL site, open the Points page: your ID is the number after /entry/ in the address, e.g. fantasy.premierleague.com/entry/1234567/event/13");
+    });
+    const hButtons = [...document.querySelectorAll("[data-mt-h]")];
+    const sButtons = [...document.querySelectorAll("[data-mt-side]")];
+    function syncSwitches() {
+      hButtons.forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.mtH) === horizon)));
+      sButtons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mtSide === side)));
+    }
+    hButtons.forEach(b => b.addEventListener("click", () => {
+      horizon = Number(b.dataset.mtH);
+      try { localStorage.setItem("fpl-mt-h", String(horizon)); } catch (e) {}
+      syncSwitches();
+      toast.hidden = true;
+      if (team) renderMoves();
+    }));
+    sButtons.forEach(b => b.addEventListener("click", () => {
+      side = b.dataset.mtSide;
+      try { localStorage.setItem("fpl-mt-side", side); } catch (e) {}
+      syncSwitches();
+      toast.hidden = true;
+      if (team) renderMoves();
+    }));
+    syncSwitches();
+    ["mt-cap-pane", "mt-bench-pane", "mt-moves", "mt-squad"].forEach(wireInfo);
+
+    // One view at a time (Captain, Bench, Transfers, Squad), remembered.
+    const vButtons = [...document.querySelectorAll("[data-mt-view]")];
+    function setView(v) {
+      vButtons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mtView === v)));
+      document.querySelectorAll("[data-mt-pane]").forEach(el => { el.hidden = el.dataset.mtPane !== v; });
+      toast.hidden = true;
+      try { localStorage.setItem("fpl-mt-view", v); } catch (e) {}
+    }
+    vButtons.forEach(b => b.addEventListener("click", () => setView(b.dataset.mtView)));
+    let savedView = "cap";
+    try { savedView = localStorage.getItem("fpl-mt-view") || "cap"; } catch (e) {}
+    setView(vButtons.some(b => b.dataset.mtView === savedView) ? savedView : "cap");
+
+    // A saved team shows straight away, then refreshes quietly.
+    let savedId = "", saved = null;
+    try {
+      savedId = localStorage.getItem("fpl-team-id") || "";
+      saved = JSON.parse(localStorage.getItem("fpl-team-data") || "null");
+    } catch (e) {}
+    if (savedId) {
+      input.value = savedId;
+      if (saved && Array.isArray(saved.picks)) show(saved);
+      load(savedId, !!saved);
+    }
   })();
 
   // Tickers' "Opponent only" / "Combo" switch, remembered per browser.

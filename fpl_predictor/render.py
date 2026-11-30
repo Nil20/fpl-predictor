@@ -34,6 +34,7 @@ _STALE_RE = re.compile(r"const STALE_CHECK = null;")
 _SOURCE_RE = re.compile(r"<span>Source: [^<]*</span>")
 _DEADLINES_RE = re.compile(r"const GW_DEADLINES = \{\};")
 _FORM_RE = re.compile(r"const FORM = \{\};")
+_PLAYERS_RE = re.compile(r"const PLAYERS = \[\];")
 
 
 def render_dashboard(
@@ -47,8 +48,11 @@ def render_dashboard(
     source_note: str,
     gw_deadlines: dict[int, str],
     form: dict[str, dict],
+    players: list[dict],
 ) -> str:
     html = TEMPLATE_PATH.read_text()
+    # Compact, and with "</" escaped so injury news can't end the script.
+    players_json = json.dumps(players, separators=(",", ":")).replace("</", "<\\/")
 
     substitutions = [
         ("DATA", _DATA_RE, f"const DATA = {json.dumps(league_table)};"),
@@ -69,6 +73,7 @@ def render_dashboard(
         ("source", _SOURCE_RE, f"<span>Source: {source_note}</span>"),
         ("GW_DEADLINES", _DEADLINES_RE, f"const GW_DEADLINES = {json.dumps(gw_deadlines)};"),
         ("FORM", _FORM_RE, f"const FORM = {json.dumps(form)};"),
+        ("PLAYERS", _PLAYERS_RE, f"const PLAYERS = {players_json};"),
     ]
 
     for name, pattern, replacement in substitutions:

@@ -61,10 +61,12 @@ jobs:
       - name: Build dashboard from live data
         run: python -m fpl_predictor refresh
 
-      - name: Stage static site
+      - name: Stage site
         run: |
           mkdir -p site
           cp output/dashboard.html site/index.html
+          # api/team.js becomes the /api/team function (My Team's relay to FPL).
+          cp -r api site/
 
       - name: Deploy to production
         run: npx --yes vercel@latest deploy site --prod --yes --token "${{ secrets.VERCEL_TOKEN }}"

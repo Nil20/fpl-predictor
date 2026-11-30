@@ -16,9 +16,12 @@ BASE = "https://fantasy.premierleague.com/api"
 HEADERS = {"User-Agent": "Mozilla/5.0"}
 CACHE_DIR = Path(__file__).resolve().parent.parent / "data" / "cache"
 
-# Only what team_xg needs from each element-summary history row; the full
-# rows are ~40 fields and there are ~500 players.
-_HISTORY_FIELDS = ("fixture", "was_home", "minutes", "expected_goals", "goals_scored", "own_goals")
+# Only what team_xg (team xG) and players (form for My Team) need from each
+# element-summary history row; the full rows are ~40 fields and there are
+# ~500 players.
+_HISTORY_FIELDS = (
+    "fixture", "was_home", "minutes", "expected_goals", "expected_assists", "goals_scored", "own_goals",
+)
 _WORKERS = 8
 
 

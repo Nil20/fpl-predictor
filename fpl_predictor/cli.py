@@ -29,6 +29,7 @@ import requests
 
 from . import analysis, config, fpl_client, team_xg, understat_client
 from .fixtures import build_fixtures_by_team
+from .players import build_players
 from .render import render_dashboard
 
 OUTPUT_PATH = Path(__file__).resolve().parent.parent / "output" / "dashboard.html"
@@ -135,11 +136,14 @@ def check() -> bool:
     return True
 
 
-def _team_matches(bootstrap: dict, fpl_fixtures: list[dict], refresh: bool) -> dict[str, list[dict]]:
+def _team_matches(
+    bootstrap: dict, fpl_fixtures: list[dict], refresh: bool, histories: dict | None = None,
+) -> dict[str, list[dict]]:
     if config.XG_SOURCE == "understat":
         understat_data = understat_client.fetch_league_data(season=SEASON, refresh=refresh)
         return team_xg.from_understat(understat_data)
-    histories = fpl_client.fetch_player_histories(bootstrap, refresh=refresh)
+    if histories is None:
+        histories = fpl_client.fetch_player_histories(bootstrap, refresh=refresh)
     team_matches, mismatches = team_xg.from_fpl(fpl_fixtures, histories, bootstrap)
     for m in mismatches:
         print(f"warning: {m} (that match's xG may be undercounted)", file=sys.stderr)
@@ -149,7 +153,9 @@ def _team_matches(bootstrap: dict, fpl_fixtures: list[dict], refresh: bool) -> d
 def run(refresh: bool) -> Path:
     bootstrap = fpl_client.fetch_bootstrap(refresh=refresh)
     fpl_fixtures = fpl_client.fetch_fixtures(refresh=refresh)
-    team_matches = _team_matches(bootstrap, fpl_fixtures, refresh)
+    # Fetched once: team xG (FPL source) and My Team's player form both use it.
+    histories = fpl_client.fetch_player_histories(bootstrap, refresh=refresh)
+    team_matches = _team_matches(bootstrap, fpl_fixtures, refresh, histories)
 
     league_table = analysis.compute_league_table(team_matches, bootstrap)
     home_away = analysis.compute_home_away_split(team_matches, bootstrap)
@@ -170,6 +176,7 @@ def run(refresh: bool) -> Path:
         # itself; stats only change when a redeploy brings new xG.
         gw_deadlines={e["id"]: e["deadline_time"] for e in bootstrap["events"] if e.get("deadline_time")},
         form=analysis.compute_form(team_matches),
+        players=build_players(bootstrap, fpl_fixtures, histories),
     )
 
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
