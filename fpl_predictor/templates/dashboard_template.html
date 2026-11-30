@@ -716,7 +716,7 @@
     <details class="how">
       <summary>How the colours work</summary>
       <ul>
-        <li><strong>Opponent only</strong>: the opponent's rate at that venue (xGC/M it concedes for attack, xG/M it creates for defence), ranked against the other 19 teams into bands, green easiest. <strong>Total</strong> adds the band numbers: lower is an easier run.</li>
+        <li><strong>Opponent only</strong>: the opponent's rate at that venue (xGC/M it concedes for attack, xG/M it creates for defence), ranked against the other 19 teams into bands, green easiest. <strong>Total</strong> adds points per fixture, green highest down to red 1: higher is an easier run.</li>
         <li><strong>Combo</strong>: the team's own rate at that venue is banded too, green worth 5 down to red 1, and the two add up. <strong>Sum</strong> adds the combos over the gameweeks shown: higher is a better run.</li>
       </ul>
     </details>
@@ -1184,7 +1184,7 @@
 
     // Rows sort by team name, the team's own strength or Total. Rows open
     // sorted strongest-first; a first click on own strength does the same,
-    // and a first click on Total puts the easiest run (lowest total) on top.
+    // and a first click on Total puts the easiest run (highest total) on top.
     const ownBestDir = ascending ? "ascending" : "descending";
     let sortKey = "own", sortDir = ownBestDir;
 
@@ -1196,7 +1196,7 @@
         sortDir = sortDir === "descending" ? "ascending" : "descending";
       } else {
         sortKey = key;
-        sortDir = key === "own" ? ownBestDir : "ascending";
+        sortDir = key === "own" ? ownBestDir : "descending";
       }
       render();
     });
@@ -1217,15 +1217,16 @@
       const { homeBand, awayBand } = computeBands(k, valuesByTeam, ascending);
       const ownBand = tierOf(k, ALL_SHORTS.map(s => ({ short: s, val: ownValueByTeam[s] })), ascending);
 
-      // Each fixture's difficulty is its band number: 1 (easiest) up to k
-      // (hardest). Total adds them across every fixture shown -- doubles
-      // count twice, blanks add nothing.
-      const difficulty = Object.fromEntries(PALETTES[k].map((t, i) => [t.cls, i + 1]));
+      // Each fixture scores by its band: k points for the easiest (green)
+      // down to 1 for the hardest (red), so higher is better everywhere, as
+      // with the combos. Total adds them across every fixture shown --
+      // doubles count twice, blanks add nothing.
+      const points = Object.fromEntries(PALETTES[k].map((t, i) => [t.cls, k - i]));
       const totals = Object.fromEntries(ALL_SHORTS.map(short => [
         short,
         FIXTURES_BY_TEAM[short]
           .filter(f => gws.includes(f.gw))
-          .reduce((acc, f) => acc + difficulty[f.venue === "A" ? homeBand[f.opp] : awayBand[f.opp]], 0),
+          .reduce((acc, f) => acc + points[f.venue === "A" ? homeBand[f.opp] : awayBand[f.opp]], 0),
       ]));
       const rows = [...ALL_SHORTS].sort((a, b) => {
         const byName = TEAM_SHORT_TO_FULL[a].localeCompare(TEAM_SHORT_TO_FULL[b]);
@@ -1244,7 +1245,7 @@
       headEl.innerHTML =
         `<th class="team-col" style="text-align:left" data-key="team" tabindex="0" aria-sort="${ariaSort('team')}" title="Club name">Team<span class="arrow">&#8645;</span></th>` +
         `<th data-key="own" tabindex="0" aria-sort="${ariaSort('own')}" title="${ownLabel} -- the team's own season-long rate, not its opponents'">${ownHeader}<span class="arrow">&#8645;</span></th>` +
-        `<th data-key="total" tabindex="0" aria-sort="${ariaSort('total')}" title="Sum of fixture difficulty over the gameweeks shown (1 = easiest band, ${k} = hardest) -- lower is an easier run">Total<span class="arrow">&#8645;</span></th>` +
+        `<th data-key="total" tabindex="0" aria-sort="${ariaSort('total')}" title="Fixture points over the gameweeks shown (${k} = easiest band, 1 = hardest): higher is an easier run">Total<span class="arrow">&#8645;</span></th>` +
         gws.map(g => `<th class="gw-col" style="cursor:default">GW ${g}</th>`).join("");
 
       bodyEl.innerHTML = rows.map(short => {
