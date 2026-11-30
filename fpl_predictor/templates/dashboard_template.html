@@ -608,6 +608,9 @@
     .ticker-table.grid-table td.team-col { min-width: 0; padding-left: 8px; padding-right: 8px; }
     .ticker-table.grid-table { min-width: 0; }
     .ticker-table th.gw-col { min-width: 3.6em; }
+    #form-tbl td, #form-tbl th { padding-left: 4px; padding-right: 4px; }
+    #form-tbl td.team-col, #form-tbl th:first-child { padding-left: 10px; }
+    #form-tbl .form-badge { min-width: 0; padding: 3px 4px; font-size: 0.72rem; }
   }
 </style>
 
@@ -657,7 +660,7 @@
       <summary>How it's worked out</summary>
       <ul>
         <li><strong>All</strong>: the last 4 games against the season average. <strong>Home</strong> / <strong>Away</strong>: the last 2 games at that venue against the season home / away average.</li>
-        <li>&#9650; or &#9660; when the recent average is at least 25% (and 0.2 per game) better or worse than the season one. For defence, less xGC is better.</li>
+        <li>&#9650; or &#9660; when the recent average is at least 0.30 per game better or worse than the season one, the same bar for every team. For defence, less xGC is better.</li>
         <li>The number is the recent average minus the season average, per game. For defence it's flipped, so + always means better form (fewer xGC).</li>
       </ul>
     </details>
