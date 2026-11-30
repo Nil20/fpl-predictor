@@ -1328,7 +1328,7 @@
         <li><strong>Points</strong> per game: playing time &times; the player's xG and xA per 90, scaled by how leaky the opponent is at that venue, plus clean-sheet chance, defensive contributions and saves. Injuries and suspensions from FPL's news. Form counts: the last 4 games weigh 40% for players and for both clubs.</li>
         <li><strong>Captain</strong>: most points next GW. <strong>Safe</strong> is the best pick owned by 15%+ of managers; <strong>Differential</strong> the best one under 10%.</li>
         <li><strong>Bench</strong>: the 4 who add least next GW, keeping a legal formation.</li>
-        <li><strong>Transfers</strong>: same position, affordable with the sale price plus bank, max 3 per club, and never anyone &#9660; out of form (for GK/DEF that's the club's defence). Your players who are in form (&#9650;, or 5+ FPL points a game lately) or owned by 30%+ are kept &#128274;, unless injured or suspended. The gain only counts points that reach your best XI, so upgrading a benchwarmer scores little. <strong>Next GW</strong> is a one-week punt; <strong>3 / 5 GWs</strong> finds a keeper.</li>
+        <li><strong>Transfers</strong>: same position, affordable with the sale price plus bank, max 3 per club, no second keeper/defender from a club whose defence you already have, and never anyone &#9660; out of form (for GK/DEF that's the club's defence). Your players who are in form (&#9650;, or 5+ FPL points a game lately) or owned by 30%+ are kept &#128274;, unless injured or suspended. The gain only counts points that reach your best XI, so upgrading a benchwarmer scores little. <strong>Next GW</strong> is a one-week punt; <strong>3 / 5 GWs</strong> finds a keeper.</li>
         <li>Prices are FPL's current ones; your actual sale price can be a little lower. Bonus points aren't counted.</li>
         <li>Teams you load are kept in this browser only, so next time it's one tap.</li>
       </ul>
@@ -2465,9 +2465,13 @@
       const moves = [];
       for (const out of squad.filter(p => SIDE_POS[s].includes(p.p) && !keepReason(p))) {
         const budget = out.c + team.data.bank + 1e-6;
+        // Doubling up on a defence is your call, not a suggestion: no GK/DEF
+        // from a club whose keeper or defender you'd still have.
+        const defClubs = new Set(squad.filter(p => p !== out && p.p <= 2).map(p => p.t));
         const options = PLAYERS
           .filter(q => q.p === out.p && !owned.has(q.id) && q.c <= budget && q.m > 0 &&
-            (q.t === out.t || (clubs[q.t] || 0) < 3) && formOf(q)?.state !== "bad")
+            (q.t === out.t || (clubs[q.t] || 0) < 3) && formOf(q)?.state !== "bad" &&
+            !(q.p <= 2 && defClubs.has(q.t)))
           .map(q => ({ q, raw: sumPts(q, gws) }))
           .sort((a, b) => b.raw - a.raw)
           .slice(0, 10)
@@ -2477,11 +2481,14 @@
         if (options.length) moves.push({ out, options });
       }
       moves.sort((a, b) => b.options[0].gain - a.options[0].gain);
-      const bought = new Set(), picked = [];
+      // One buy per player, and one GK/DEF buy per club across the list,
+      // so following two suggestions can't double up on a defence either.
+      const bought = new Set(), boughtDef = new Set(), picked = [];
       for (const m of moves) {
-        const left = m.options.filter(o => !bought.has(o.q.id));
+        const left = m.options.filter(o => !bought.has(o.q.id) && !(o.q.p <= 2 && boughtDef.has(o.q.t)));
         if (!left.length) continue;
         bought.add(left[0].q.id);
+        if (left[0].q.p <= 2) boughtDef.add(left[0].q.t);
         picked.push({ out: m.out, best: left[0], alts: left.slice(1, 3) });
       }
       picked.sort((a, b) => b.best.gain - a.best.gain);
