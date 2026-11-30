@@ -10,9 +10,26 @@
 
 const BASE = "https://fantasy.premierleague.com/api";
 
-async function get(path) {
-  const resp = await fetch(BASE + path, { headers: { "User-Agent": "Mozilla/5.0" } });
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+// One retry after a short pause for a dropped connection, rate limit or
+// server error: FPL sometimes fails a request that works a moment later.
+async function get(path, retries = 1) {
+  let resp;
+  try {
+    resp = await fetch(BASE + path, { headers: { "User-Agent": "Mozilla/5.0" } });
+  } catch (e) {
+    if (retries > 0) {
+      await sleep(800);
+      return get(path, retries - 1);
+    }
+    throw e;
+  }
   if (!resp.ok) {
+    if (retries > 0 && (resp.status === 429 || resp.status >= 500)) {
+      await sleep(800);
+      return get(path, retries - 1);
+    }
     const err = new Error(`FPL answered ${resp.status}`);
     err.status = resp.status;
     throw err;
@@ -67,6 +84,7 @@ async function handler(req, res) {
       res.status(404).json({ error: "No FPL team with that ID." });
     } else {
       res.status(502).json({ error: "Couldn't reach FPL just now. Try again in a minute." });
+      console.error(`team ${id}: ${e.status ? `FPL answered ${e.status}` : `${e.name}: ${e.message}`}`);
     }
   }
 }
