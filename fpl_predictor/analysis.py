@@ -96,3 +96,50 @@ def compute_home_away_split(team_matches: dict[str, list[dict]], bootstrap: dict
         })
     rows.sort(key=lambda r: r["short"])
     return rows
+
+
+# --- Form: recent xG / xGC against the team's own season average.
+# "overall" looks at the last 4 games; "home" and "away" at the last 2 at
+# that venue, against that venue's season average.
+FORM_WINDOWS = {"overall": 4, "home": 2, "away": 2}
+# Recent has to beat (or trail) the average by at least a quarter of it, and
+# by at least 0.2 per game, so a low average can't flip on tiny numbers.
+FORM_SHIFT = 0.25
+FORM_MIN_GAP = 0.2
+
+
+def _form_state(recent: float, season: float, higher_is_better: bool) -> str:
+    gap = recent - season
+    if abs(gap) < max(FORM_SHIFT * season, FORM_MIN_GAP):
+        return "usual"
+    better = gap > 0 if higher_is_better else gap < 0
+    return "good" if better else "bad"
+
+
+def compute_form(team_matches: dict[str, list[dict]]) -> dict[str, dict]:
+    """{short: {"atk"|"def": {"overall"|"home"|"away": {state, recent,
+    season, games}}}}. Attack compares xG (higher is better), defence xGC
+    (lower is better). state is "good", "usual" or "bad", or None while a
+    team hasn't played more games (at that venue) than the window holds --
+    with nothing before the window there's no average to compare against."""
+    form = {}
+    for short, history in team_matches.items():
+        rows = sorted(history, key=lambda h: h["date"])
+        team = {"atk": {}, "def": {}}
+        for scope, n in FORM_WINDOWS.items():
+            pool = rows if scope == "overall" else [h for h in rows if h["h_a"] == scope[0]]
+            recent = pool[-n:]
+            for side, key, higher_is_better in (("atk", "xG", True), ("def", "xGA", False)):
+                if len(pool) <= n:
+                    team[side][scope] = {"state": None, "games": len(pool)}
+                    continue
+                recent_pm = sum(h[key] for h in recent) / n
+                season_pm = sum(h[key] for h in pool) / len(pool)
+                team[side][scope] = {
+                    "state": _form_state(recent_pm, season_pm, higher_is_better),
+                    "recent": round(recent_pm, 2),
+                    "season": round(season_pm, 2),
+                    "games": n,
+                }
+        form[short] = team
+    return form
