@@ -795,6 +795,7 @@
   .pc-val { font-family: "IBM Plex Mono", monospace; font-size: 0.8rem; font-weight: 700; }
   .pc-val.gain { color: var(--pitch); }
   .pc-val.gain.hit { color: var(--gold); }
+  .pc-val.gain.small { color: var(--ink-soft); }
   .pc-badge {
     position: absolute;
     top: -7px;
@@ -2556,18 +2557,42 @@
         `Bench 1 is first sub. Numbers are points next GW.`;
     }
 
+    // What actually separates a sell from its buy (the reason tags can
+    // match, e.g. both "Good fixture"): availability, games, minutes,
+    // threat, clean-sheet odds, fixtures.
+    const SMALL_GAIN = { 1: 1.5, 3: 3, 5: 4 }; // below this, rolling the free transfer may be better
+    function why(out, inn, gws) {
+      const bits = [];
+      const pct = v => `${Math.round(v * 100)}%`;
+      const fxOf = p => gws.flatMap(g => (FIXTURES_BY_TEAM[p.t] || []).filter(f => f.gw === g));
+      const avgCombo = p => mean(fxOf(p).map(f => combo(sideOf(p), p.t, f).score));
+      const avgCs = p => mean(fxOf(p).map(f => read(p.t, f).cs));
+      const threat = p => rate(p.g, p.rg) + rate(p.a, p.ra);
+      if (availability(out, gws[0]) < availability(inn, gws[0])) bits.push(`${out.n} ${statusText(out).toLowerCase()}`);
+      if (fxOf(inn).length > fxOf(out).length) bits.push(`more games (${fxOf(inn).length} vs ${fxOf(out).length})`);
+      if (inn.m - out.m >= 0.1) bits.push(`more minutes (${pct(inn.m)} vs ${pct(out.m)})`);
+      if (threat(inn) - threat(out) >= 0.05) bits.push(`more xG+xA per 90 (${threat(inn).toFixed(2)} vs ${threat(out).toFixed(2)})`);
+      if (inn.p <= 2 && avgCs(inn) - avgCs(out) >= 0.04) bits.push(`better clean-sheet odds (${pct(avgCs(inn))} vs ${pct(avgCs(out))})`);
+      if (avgCombo(inn) - avgCombo(out) >= 1) bits.push(`easier fixtures (combo ${avgCombo(inn).toFixed(1)} vs ${avgCombo(out).toFixed(1)})`);
+      return `Why: ${bits.length ? bits.join(", ") : "small edges across the board"}`;
+    }
+
     function viewMoves() {
       const { gws, moves } = findMoves(horizon, side);
+      const small = m => m.best.gain < SMALL_GAIN[horizon];
       const range = gws.length > 1 ? `GW ${gws[0]}–${gws[gws.length - 1]}` : `GW ${gws[0]}`;
       const rank = new Map(moves.map((m, i) => [m.out.id, { ...m, i }]));
       const best = moves[0];
       document.getElementById("mt-move-note").innerHTML =
         (horizon === 1 ? `<b>One-week punt</b>, ${range}. ` : `<b>Keeper</b>, ${range}. `) +
         (best
-          ? `Red = sell &rarr; buy, + points gained${best.best.gain > 4 ? " (gold beats a &minus;4)" : ""}. Tap to flip.`
+          ? `Red = sell &rarr; buy, + points gained${best.best.gain > 4 ? " (gold beats a &minus;4)" : ""}. Tap to flip.` +
+            (moves.some(small) ? " Grey = small gain: keeping the free transfer may be better." : "")
           : `No affordable upgrade adds points to your XI. Save the transfer.`);
       const moveInfo = m => [
-        `${m.out.n} → ${m.best.q.n}, ${range}: +${one(m.best.gain)} pts for your best XI${m.best.gain > 4 ? " (beats a −4 hit)" : ""}`,
+        `${m.out.n} → ${m.best.q.n}, ${range}: +${one(m.best.gain)} pts for your best XI` +
+          (m.best.gain > 4 ? " (beats a −4 hit)" : small(m) ? " (small: maybe keep the free transfer)" : ""),
+        why(m.out, m.best.q, gws),
         `${m.out.n} (${m.out.t} ${money(m.out.c)}): ${one(sumPts(m.out, gws))} pts · ${reasons(m.out, gws).map(r => r[0]).join(", ") || "no flags"}`,
         `${m.best.q.n} (${m.best.q.t} ${money(m.best.q.c)}): ${one(sumPts(m.best.q, gws))} pts · ${reasons(m.best.q, gws).map(r => r[0]).join(", ") || "no flags"}`,
         `Bank after: ${money(team.data.bank + m.out.c - m.best.q.c)}`,
@@ -2582,7 +2607,7 @@
             info: `${explain(p, NEXT_GW)}\nOver ${range}: ${one(sumPts(p, gws))} pts`,
           };
         }
-        const gainCls = m.best.gain > 4 ? "gain hit" : "gain";
+        const gainCls = m.best.gain > 4 ? "gain hit" : small(m) ? "gain small" : "gain";
         if (flipped.has(p.id)) {
           const q = m.best.q;
           return {
