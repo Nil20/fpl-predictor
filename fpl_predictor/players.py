@@ -30,7 +30,8 @@ def build_players(bootstrap: dict, fpl_fixtures: list[dict], histories: dict[str
 
     id, n (name), t (club), p (1 GK, 2 DEF, 3 MID, 4 FWD), c (price, £m),
     st (FPL status), ch (chance of playing next round, % or null),
-    nw (injury/suspension news), o (ownership %), m (share of the club's
+    nw (injury/suspension news), o (ownership %), f (FPL form: points a
+    game over the last 30 days), m (share of the club's
     minutes played, recent games weighted more), g / a (season xG / xA per
     90), rg / ra (the same over the club's last RECENT_GAMES, null if too
     few minutes), sv (saves per 90), dc (defensive contributions per 90,
@@ -75,6 +76,7 @@ def build_players(bootstrap: dict, fpl_fixtures: list[dict], histories: dict[str
             "ch": e.get("chance_of_playing_next_round"),
             "nw": (e.get("news") or "")[:90],
             "o": round(_num(e.get("selected_by_percent")), 1),
+            "f": round(_num(e.get("form")), 1),
             "m": round(min(share, 1.0), 3),
             "g": _per90(_num(e.get("expected_goals")), minutes, MIN_SEASON_MINUTES),
             "a": _per90(_num(e.get("expected_assists")), minutes, MIN_SEASON_MINUTES),

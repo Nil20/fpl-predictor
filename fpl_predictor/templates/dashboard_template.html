@@ -819,6 +819,10 @@
   .pc-badge.out, .pc-badge.down, .pc-badge.bad { background: var(--brick); color: #fff; }
   .pc-badge.in, .pc-badge.up, .pc-badge.good { background: var(--tier-easy-bg); color: var(--tier-easy-fg); }
   .pc-badge.usual { display: none; }
+  .pc-badge.keep { background: var(--ink-soft); color: var(--paper); }
+  svg.lock { width: 10px; height: 10px; vertical-align: -1px; }
+  svg.lock rect { fill: currentColor; }
+  svg.lock path { fill: none; stroke: currentColor; stroke-width: 2.6; }
   .mt-benchrow {
     display: flex;
     flex-direction: column;
@@ -1324,7 +1328,7 @@
         <li><strong>Points</strong> per game: playing time &times; the player's xG and xA per 90, scaled by how leaky the opponent is at that venue, plus clean-sheet chance, defensive contributions and saves. Injuries and suspensions from FPL's news. Form counts: the last 4 games weigh 40% for players and for both clubs.</li>
         <li><strong>Captain</strong>: most points next GW. <strong>Safe</strong> is the best pick owned by 15%+ of managers; <strong>Differential</strong> the best one under 10%.</li>
         <li><strong>Bench</strong>: the 4 who add least next GW, keeping a legal formation.</li>
-        <li><strong>Transfers</strong>: same position, affordable with the sale price plus bank, max 3 per club, and never anyone &#9660; out of form (for GK/DEF that's the club's defence). The gain only counts points that reach your best XI, so upgrading a benchwarmer scores little. <strong>Next GW</strong> is a one-week punt; <strong>3 / 5 GWs</strong> finds a keeper.</li>
+        <li><strong>Transfers</strong>: same position, affordable with the sale price plus bank, max 3 per club, and never anyone &#9660; out of form (for GK/DEF that's the club's defence). Your players who are in form (&#9650;, or 5+ FPL points a game lately) or owned by 30%+ are kept &#128274;, unless injured or suspended. The gain only counts points that reach your best XI, so upgrading a benchwarmer scores little. <strong>Next GW</strong> is a one-week punt; <strong>3 / 5 GWs</strong> finds a keeper.</li>
         <li>Prices are FPL's current ones; your actual sale price can be a little lower. Bonus points aren't counted.</li>
         <li>Teams you load are kept in this browser only, so next time it's one tap.</li>
       </ul>
@@ -2199,6 +2203,8 @@
     const RECENT_SHARE = 0.4;                // weight of the last 4 games in xG/xA rates
     const POPULAR = 15, DIFFERENTIAL = 10;   // ownership %, for the captain picks
     const FORM_STEP = 0.2;                   // xG+xA per 90 change that counts as form
+    const TEMPLATE = 30;                     // ownership % that makes selling a big call
+    const HOT_FORM = 5;                      // FPL form (points a game lately) that counts as in form
     const SIDE_POS = { atk: [3, 4], def: [1, 2] };
     const BY_ID = new Map(PLAYERS.map(p => [p.id, p]));
     const sideOf = p => (p.p >= 3 ? "atk" : "def");
@@ -2435,6 +2441,17 @@
     // player, the best affordable replacement in the same position, scored
     // by how much it adds to the best XI's points (so a benchwarmer upgrade
     // counts for little). The 3 biggest gains, one per player sold.
+    // Players not put up for sale: in form, or owned by so many managers
+    // that selling is a big call. Injured or suspended ones are fair game.
+    function keepReason(p) {
+      if (availability(p, NEXT_GW) <= 0.5) return null;
+      const f = formOf(p);
+      if (f && f.state === "good") return `in form (${f.info})`;
+      if (p.f >= HOT_FORM) return `in form: ${p.f.toFixed(1)} FPL points a game lately`;
+      if (p.o >= TEMPLATE) return `${p.o}% owned, so selling is a big call`;
+      return null;
+    }
+
     function findMoves(n, s) {
       const key = `${n}|${s}`;
       if (moveCache.has(key)) return moveCache.get(key);
@@ -2446,7 +2463,7 @@
       const clubs = {};
       squad.forEach(p => { clubs[p.t] = (clubs[p.t] || 0) + 1; });
       const moves = [];
-      for (const out of squad.filter(p => SIDE_POS[s].includes(p.p))) {
+      for (const out of squad.filter(p => SIDE_POS[s].includes(p.p) && !keepReason(p))) {
         const budget = out.c + team.data.bank + 1e-6;
         const options = PLAYERS
           .filter(q => q.p === out.p && !owned.has(q.id) && q.c <= budget && q.m > 0 &&
@@ -2577,9 +2594,11 @@
       return `Why: ${bits.length ? bits.join(", ") : "small edges across the board"}`;
     }
 
+    const LOCK = `<svg class="lock" viewBox="0 0 24 24" aria-label="kept"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>`;
     function viewMoves() {
       const { gws, moves } = findMoves(horizon, side);
       const small = m => m.best.gain < SMALL_GAIN[horizon];
+      const anyKept = team.squad.some(p => SIDE_POS[side].includes(p.p) && keepReason(p));
       const range = gws.length > 1 ? `GW ${gws[0]}–${gws[gws.length - 1]}` : `GW ${gws[0]}`;
       const rank = new Map(moves.map((m, i) => [m.out.id, { ...m, i }]));
       const best = moves[0];
@@ -2587,7 +2606,8 @@
         (horizon === 1 ? `<b>One-week punt</b>, ${range}. ` : `<b>Keeper</b>, ${range}. `) +
         (best
           ? `Red = sell &rarr; buy, + points gained${best.best.gain > 4 ? " (gold beats a &minus;4)" : ""}. Tap to flip.` +
-            (moves.some(small) ? " Grey = small gain: keeping the free transfer may be better." : "")
+            (moves.some(small) ? " Grey = small gain: keeping the free transfer may be better." : "") +
+          (anyKept ? ` ${LOCK} = kept: in form or ${TEMPLATE}%+ owned.` : "")
           : `No affordable upgrade adds points to your XI. Save the transfer.`);
       const moveInfo = m => [
         `${m.out.n} → ${m.best.q.n}, ${range}: +${one(m.best.gain)} pts for your best XI` +
@@ -2601,10 +2621,15 @@
       drawPitch(p => {
         const m = rank.get(p.id);
         if (!m) {
+          const inSide = SIDE_POS[side].includes(p.p);
+          const kept = inSide && keepReason(p);
           return {
-            cls: SIDE_POS[side].includes(p.p) ? "" : "dim",
+            cls: inSide ? "" : "dim",
+            badge: kept ? LOCK : "",
+            badgeCls: kept ? "keep" : "",
             val: one(sumPts(p, gws)),
-            info: `${explain(p, NEXT_GW)}\nOver ${range}: ${one(sumPts(p, gws))} pts`,
+            info: (kept ? `Kept, not suggested for sale: ${kept}\n` : "") +
+              `${explain(p, NEXT_GW)}\nOver ${range}: ${one(sumPts(p, gws))} pts`,
           };
         }
         const gainCls = m.best.gain > 4 ? "gain hit" : small(m) ? "gain small" : "gain";
