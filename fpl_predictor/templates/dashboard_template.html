@@ -1326,7 +1326,7 @@
       <summary>How it's worked out</summary>
       <ul>
         <li><strong>Points</strong> per game: playing time &times; the player's xG and xA per 90, scaled by how leaky the opponent is at that venue, plus clean-sheet chance, defensive contributions and saves. Injuries and suspensions from FPL's news. Form counts: the last 4 games weigh 40% for players and for both clubs.</li>
-        <li><strong>Captain</strong>: most points next GW. <strong>Safe</strong> is the best pick owned by 15%+ of managers; <strong>Differential</strong> the best one under 10%.</li>
+        <li><strong>Captain</strong>: from your fit MID/FWD with a game. <strong>Safe</strong> is the most-owned one, who most managers will captain (Haaland, if you have him); <strong>Differential</strong> the one with most points next GW under 10% owned, shown only if it has at least 75% of Safe's points.</li>
         <li><strong>Bench</strong>: the 4 who add least next GW, keeping a legal formation.</li>
         <li><strong>Transfers</strong>: same position, affordable with the sale price plus bank, max 3 per club, no second keeper/defender from a club whose defence you already have, and never anyone &#9660; out of form (for GK/DEF that's the club's defence). Your players who are in form (&#9650;, or 5+ FPL points a game lately) or owned by 30%+ are kept &#128274;, unless injured or suspended. The gain only counts points that reach your best XI, so upgrading a benchwarmer scores little. <strong>Next GW</strong> is a one-week punt; <strong>3 / 5 GWs</strong> finds a keeper.</li>
         <li>Prices are FPL's current ones; your actual sale price can be a little lower. Bonus points aren't counted.</li>
@@ -2201,7 +2201,7 @@
     const CS_PTS = { 1: 4, 2: 4, 3: 1, 4: 0 };
     const DC_LINE = { 2: 10, 3: 12, 4: 12 }; // defensive contributions worth 2 pts
     const RECENT_SHARE = 0.4;                // weight of the last 4 games in xG/xA rates
-    const POPULAR = 15, DIFFERENTIAL = 10;   // ownership %, for the captain picks
+    const DIFFERENTIAL = 10;                 // ownership % under which a captain is a differential
     const FORM_STEP = 0.2;                   // xG+xA per 90 change that counts as form
     const TEMPLATE = 30;                     // ownership % that makes selling a big call
     const HOT_FORM = 5;                      // FPL form (points a game lately) that counts as in form
@@ -2533,11 +2533,22 @@
       benchEl.innerHTML = `<span class="pc-label">Bench</span><div class="pc-row">${lineup.bench.map(p => draw(p, true)).join("")}</div>`;
     }
 
+    // Captains come from your attackers (MID/FWD) who are fit and play.
+    // Safe: the most-owned one, i.e. who most managers will captain
+    // (Haaland, when you have him). Differential: the most points next GW
+    // among those under DIFFERENTIAL% owned. Vice: the most points of the rest.
     function captainPicks() {
       const gw = NEXT_GW;
-      const ranked = [...lineup.xi].sort((a, b) => gwPts(b, gw).total - gwPts(a, gw).total);
-      const safe = ranked.find(p => p.o >= POPULAR) || ranked[0];
-      const diff = ranked.find(p => p.o < DIFFERENTIAL && p !== safe);
+      const byPts = (a, b) => gwPts(b, gw).total - gwPts(a, gw).total;
+      const fit = p => availability(p, gw) >= 0.75 && gwPts(p, gw).games.length > 0;
+      let pool = lineup.xi.filter(p => p.p >= 3 && fit(p));
+      if (!pool.length) pool = lineup.xi.filter(fit);
+      if (!pool.length) pool = [...lineup.xi];
+      const ranked = [...pool].sort(byPts);
+      const safe = [...pool].sort((a, b) => b.o - a.o || byPts(a, b))[0];
+      // A differential has to be a real option: at least 75% of Safe's points.
+      const diff = ranked.find(p => p.o < DIFFERENTIAL && p !== safe &&
+        gwPts(p, gw).total >= 0.75 * gwPts(safe, gw).total);
       const vice = ranked.find(p => p !== safe && p !== diff);
       return { safe, diff, vice, top: ranked[0] };
     }
@@ -2550,14 +2561,14 @@
         : "";
       document.getElementById("mt-cap-keys").innerHTML =
         key("C", "c", "Safe", safe) +
-        (diff ? key("D", "d", "Differential", diff) : `<span class="mt-key muted">No differential under ${DIFFERENTIAL}% owned in your XI</span>`);
+        (diff ? key("D", "d", "Differential", diff) : `<span class="mt-key muted">No differential worth the armband this week</span>`);
       drawPitch((p, bench) => ({
         badge: p === safe ? "C" : p === diff ? "D" : p === vice ? "V" : "",
         badgeCls: p === safe ? "c" : p === diff ? "d" : "",
         cls: p === safe ? "ring-c" : p === diff ? "ring-d" : bench ? "dim" : "",
       }));
       document.getElementById("mt-cap-note").textContent =
-        `Safe: owned by ${POPULAR}%+, Differential: under ${DIFFERENTIAL}%. V = vice. ` +
+        `Safe: your most-owned attacker (most managers captain him). Differential: best attacker under ${DIFFERENTIAL}% owned, if close on points. V = vice. ` +
         (top !== safe && top !== diff ? `Most points: ${top.n}. ` : "") + "Numbers: points next GW.";
     }
 
