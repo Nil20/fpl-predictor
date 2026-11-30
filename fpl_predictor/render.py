@@ -32,6 +32,7 @@ _ASOF_RE = re.compile(
 )
 _STALE_RE = re.compile(r"const STALE_CHECK = null;")
 _SOURCE_RE = re.compile(r"<span>Source: [^<]*</span>")
+_DEADLINES_RE = re.compile(r"const GW_DEADLINES = \{\};")
 
 
 def render_dashboard(
@@ -43,6 +44,7 @@ def render_dashboard(
     generated_at: str,
     stale_check: dict | None,
     source_note: str,
+    gw_deadlines: dict[int, str],
 ) -> str:
     html = TEMPLATE_PATH.read_text()
 
@@ -63,6 +65,7 @@ def render_dashboard(
         ),
         ("STALE_CHECK", _STALE_RE, f"const STALE_CHECK = {json.dumps(stale_check)};"),
         ("source", _SOURCE_RE, f"<span>Source: {source_note}</span>"),
+        ("GW_DEADLINES", _DEADLINES_RE, f"const GW_DEADLINES = {json.dumps(gw_deadlines)};"),
     ]
 
     for name, pattern, replacement in substitutions:

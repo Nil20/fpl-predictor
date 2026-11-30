@@ -1105,6 +1105,17 @@
   const ALL_SHORTS = Object.keys(FIXTURES_BY_TEAM).sort();
   const ALL_GWS = [...new Set(Object.values(FIXTURES_BY_TEAM).flat().map(f => f.gw))].sort((a, b) => a - b);
 
+  // FPL deadlines, filled in at build time. A gameweek whose deadline has
+  // passed is locked in, so the page plans from the first one still open
+  // and moves on by itself at each deadline -- no redeploy needed. Stats
+  // and bands only change when a redeploy brings new xG.
+  const GW_DEADLINES = {};
+  const OPEN_GWS = ALL_GWS.filter(g => !GW_DEADLINES[g] || Date.parse(GW_DEADLINES[g]) > Date.now());
+  // A page left open across a deadline reloads itself just after it.
+  const NEXT_DEADLINE_MS = OPEN_GWS.length && GW_DEADLINES[OPEN_GWS[0]]
+    ? Date.parse(GW_DEADLINES[OPEN_GWS[0]]) - Date.now() : Infinity;
+  if (NEXT_DEADLINE_MS < 24 * 3600 * 1000) setTimeout(() => location.reload(), NEXT_DEADLINE_MS + 5000);
+
   // Teams are ranked and split into K equal-count groups; each group gets one
   // of a small hand-picked set of colors (not a computed gradient) so K stays
   // legible -- the same idea as FPL's own 5-step fixture difficulty coloring.
@@ -1164,10 +1175,10 @@
     const headEl = document.getElementById(`ticker-head-${suffix}`);
     const bodyEl = document.getElementById(`ticker-tbody-${suffix}`);
 
-    ALL_GWS.forEach(gw => {
+    OPEN_GWS.forEach(gw => {
       const opt = document.createElement("option");
       opt.value = gw; opt.textContent = "GW " + gw;
-      if (gw === ALL_GWS[0]) opt.selected = true;
+      if (gw === OPEN_GWS[0]) opt.selected = true;
       ctlStart.appendChild(opt);
     });
 
@@ -1396,10 +1407,10 @@
     });
   }
   const byTeamName = (a, b) => TEAM_SHORT_TO_FULL[a].localeCompare(TEAM_SHORT_TO_FULL[b]);
-  const NEXT_GW = ALL_GWS[0];
+  const NEXT_GW = OPEN_GWS[0];
   // Next GW's picker and the Chip Planner cover gameweeks up to GW19
   // (first-half chips), or to the end of the season once past it.
-  const PLAN_GWS = NEXT_GW === undefined ? [] : ALL_GWS.filter(g => g <= (NEXT_GW <= 19 ? 19 : 38));
+  const PLAN_GWS = NEXT_GW === undefined ? [] : OPEN_GWS.filter(g => g <= (NEXT_GW <= 19 ? 19 : 38));
 
   // A gameweek where some team plays twice is a double; one where some
   // team doesn't play is a blank. A week can be both.
@@ -1572,7 +1583,7 @@
     const bodyEl = document.getElementById(`combo-tbody-${mode}`);
     const ctlStart = document.getElementById(`combo-start-${mode}`);
     const ctlSpan = document.getElementById(`combo-span-${mode}`);
-    ctlStart.innerHTML = ALL_GWS.map(g => `<option value="${g}">GW ${g}</option>`).join("");
+    ctlStart.innerHTML = OPEN_GWS.map(g => `<option value="${g}">GW ${g}</option>`).join("");
     const cells = Object.fromEntries(ALL_SHORTS.map(s => [s, Object.fromEntries(ALL_GWS.map(g => [
       g, FIXTURES_BY_TEAM[s].filter(f => f.gw === g).map(f => combo(mode, s, f)),
     ]))]));

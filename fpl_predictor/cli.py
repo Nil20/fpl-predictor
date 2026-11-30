@@ -166,6 +166,9 @@ def run(refresh: bool) -> Path:
         generated_at=generated_at,
         stale_check=_stale_check(fpl_fixtures, current_gw),
         source_note=team_xg.SOURCE_NOTES[config.XG_SOURCE],
+        # The page moves its "next gameweek" on at each FPL deadline by
+        # itself; stats only change when a redeploy brings new xG.
+        gw_deadlines={e["id"]: e["deadline_time"] for e in bootstrap["events"] if e.get("deadline_time")},
     )
 
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
