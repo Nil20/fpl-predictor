@@ -644,6 +644,23 @@
     text-decoration: underline;
     cursor: pointer;
   }
+  .mt-saved { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .mt-saved[hidden] { display: none; }
+  .mt-saved .pick-label { margin-right: 2px; }
+  .mt-team-chip { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 16px; overflow: hidden; background: var(--paper); }
+  .mt-team-chip button {
+    padding: 5px 10px;
+    font-family: "Source Sans 3", sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  .mt-team-chip button.x { padding: 5px 9px 5px 4px; color: var(--ink-soft); }
+  .mt-team-chip.current { border-color: var(--pitch); background: var(--pitch-tint); }
+  .mt-team-chip button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
   .mt-status { margin: 0; font-size: 0.9rem; color: var(--ink-soft); }
   .mt-status.error { color: var(--brick); font-weight: 600; }
   .mt-status[hidden], .mt-id[hidden], #mt-body[hidden] { display: none; }
@@ -1277,6 +1294,7 @@
         <li><strong>Bench</strong>: the 4 who add least next GW, keeping a legal formation.</li>
         <li><strong>Transfers</strong>: same position, affordable with the sale price plus bank, max 3 per club. The gain only counts points that reach your best XI, so upgrading a benchwarmer scores little. <strong>Next GW</strong> is a one-week punt; <strong>3 / 5 GWs</strong> finds a keeper.</li>
         <li>Prices are FPL's current ones; your actual sale price can be a little lower. Bonus points aren't counted.</li>
+        <li>Teams you load are kept in this browser only, so next time it's one tap.</li>
       </ul>
     </details>
     <form class="mt-id" id="mt-form" autocomplete="off">
@@ -1284,6 +1302,7 @@
       <input id="mt-id" name="id" inputmode="numeric" pattern="[0-9]*" maxlength="10" placeholder="e.g. 1234567" required>
       <button type="submit" class="btn">Load</button>
       <button type="button" class="link" id="mt-where">Where's my ID?</button>
+      <div class="mt-saved" id="mt-saved" hidden></div>
     </form>
     <p class="mt-status" id="mt-status" role="status" hidden></p>
     <div id="mt-body" hidden>
@@ -2390,6 +2409,7 @@
       ];
       document.getElementById("mt-teamline").innerHTML = bits.join("");
       document.getElementById("mt-change").addEventListener("click", () => {
+        renderSaved();
         form.hidden = false;
         input.focus();
         input.select();
@@ -2569,18 +2589,67 @@
       renderAll();
     }
 
+    // Teams loaded before are kept in this browser (IndexedDB), newest
+    // first: the last one opens by itself, the others are a tap away.
+    // Nothing is sent anywhere. If storage is blocked, it just forgets.
+    const MAX_SAVED = 6;
+    const teamStore = (() => {
+      let dbp = null;
+      const db = () => dbp || (dbp = new Promise((resolve, reject) => {
+        const req = indexedDB.open("fpl-dashboard", 1);
+        req.onupgradeneeded = () => req.result.createObjectStore("teams", { keyPath: "id" });
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      }));
+      const run = (mode, fn) => db().then(d => new Promise((resolve, reject) => {
+        const tx = d.transaction("teams", mode);
+        const req = fn(tx.objectStore("teams"));
+        tx.oncomplete = () => resolve(req && req.result);
+        tx.onerror = tx.onabort = () => reject(tx.error);
+      }));
+      const all = () => run("readonly", st => st.getAll())
+        .then(list => (list || []).sort((a, b) => b.at - a.at))
+        .catch(() => []);
+      return {
+        all,
+        put: rec => run("readwrite", st => st.put(rec))
+          .then(all)
+          .then(list => Promise.all(list.slice(MAX_SAVED).map(old => run("readwrite", st => st.delete(old.id)))))
+          .catch(() => {}),
+        remove: id => run("readwrite", st => st.delete(id)).catch(() => {}),
+      };
+    })();
+    const savedEl = document.getElementById("mt-saved");
+    async function renderSaved() {
+      const list = await teamStore.all();
+      savedEl.hidden = !list.length;
+      savedEl.innerHTML = `<span class="pick-label">Your teams</span>` + list.map(t =>
+        `<span class="mt-team-chip${team && team.data.id === t.id ? " current" : ""}">` +
+        `<button type="button" data-load-id="${t.id}" title="Team ID ${t.id}">${esc(t.name)}</button>` +
+        `<button type="button" class="x" data-forget-id="${t.id}" aria-label="Forget ${esc(t.name)}">&times;</button></span>`
+      ).join("");
+    }
+    savedEl.addEventListener("click", async e => {
+      const pick = e.target.closest("[data-load-id]"), forget = e.target.closest("[data-forget-id]");
+      if (pick) {
+        input.value = pick.dataset.loadId;
+        load(pick.dataset.loadId, false);
+      } else if (forget) {
+        await teamStore.remove(Number(forget.dataset.forgetId));
+        renderSaved();
+      }
+    });
+
     async function load(id, quiet) {
       if (!quiet) setStatus("Loading your team…");
       try {
         const resp = await fetch(`/api/team?id=${encodeURIComponent(id)}`);
         const data = await resp.json().catch(() => ({}));
         if (!resp.ok || !Array.isArray(data.picks)) throw new Error(data.error || "Couldn't load that team.");
-        try {
-          localStorage.setItem("fpl-team-id", id);
-          localStorage.setItem("fpl-team-data", JSON.stringify(data));
-        } catch (e) {}
         setStatus("");
         show(data);
+        await teamStore.put({ id: data.id, name: data.name, at: Date.now(), data });
+        renderSaved();
       } catch (e) {
         if (quiet) return; // keep showing the saved copy
         setStatus(e instanceof TypeError ? "Couldn't reach the team service. Try again in a minute." : e.message, true);
@@ -2637,17 +2706,16 @@
     try { savedView = localStorage.getItem("fpl-mt-view") || "cap"; } catch (e) {}
     setView(vButtons.some(b => b.dataset.mtView === savedView) ? savedView : "cap");
 
-    // A saved team shows straight away, then refreshes quietly.
-    let savedId = "", saved = null;
-    try {
-      savedId = localStorage.getItem("fpl-team-id") || "";
-      saved = JSON.parse(localStorage.getItem("fpl-team-data") || "null");
-    } catch (e) {}
-    if (savedId) {
-      input.value = savedId;
-      if (saved && Array.isArray(saved.picks)) show(saved);
-      load(savedId, !!saved);
-    }
+    // The last team shows straight away from storage, then refreshes quietly.
+    teamStore.all().then(list => {
+      const last = list[0];
+      if (last && Array.isArray(last.data && last.data.picks)) {
+        input.value = last.id;
+        show(last.data);
+        load(String(last.id), true);
+      }
+      renderSaved();
+    });
   })();
 
   // Tickers' "Opponent only" / "Combo" switch, remembered per browser.
