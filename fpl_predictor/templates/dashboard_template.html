@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FPL xG Dashboard &middot; Next GW combos &amp; Chip Planner</title>
 <meta name="description" content="Fantasy Premier League fixture combos for every gameweek and a chip planner that ranks gameweeks, built on expected goals (xG).">
 <meta property="og:type" content="website">
@@ -612,6 +612,84 @@
     #form-tbl td.team-col, #form-tbl th:first-child { padding-left: 10px; }
     #form-tbl .form-badge { min-width: 0; padding: 3px 4px; font-size: 0.72rem; }
   }
+
+  /* --- phones: a bottom navigation bar instead of the top tabs; Table and
+     Home/Away sit behind "More" */
+  .bottom-nav, .more-menu { display: none; }
+  @media (max-width: 600px) {
+    .tabs { display: none; }
+    body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+    .bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 15;
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      background: var(--paper-raised);
+      border-top: 1px solid var(--line-strong);
+      box-shadow: 0 -4px 16px rgb(0 0 0 / 0.08);
+    }
+    .bottom-nav button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 2px;
+      background: none;
+      border: 0;
+      color: var(--ink-soft);
+      font-family: "Source Sans 3", sans-serif;
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .bottom-nav .nav-icon { display: inline-flex; padding: 3px 14px; border-radius: 14px; }
+    .bottom-nav svg {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .bottom-nav svg .dot-fill { fill: currentColor; stroke: none; }
+    .bottom-nav button[aria-current="page"] { color: var(--pitch); }
+    .bottom-nav button[aria-current="page"] .nav-icon { background: var(--pitch-tint); }
+    .bottom-nav button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 8px; }
+    .more-menu {
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      right: 8px;
+      bottom: calc(74px + env(safe-area-inset-bottom));
+      z-index: 16;
+      min-width: 170px;
+      padding: 6px;
+      background: var(--paper-raised);
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+    }
+    .more-menu[hidden] { display: none; }
+    .more-menu button {
+      padding: 11px 12px;
+      text-align: left;
+      background: none;
+      border: 0;
+      border-radius: 6px;
+      color: var(--ink);
+      font-family: "Source Sans 3", sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .more-menu button[aria-current="page"] { color: var(--pitch); background: var(--pitch-tint); }
+    .toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
+  }
 </style>
 
 <dialog class="stale-modal" id="stale-modal" aria-labelledby="stale-title">
@@ -625,6 +703,28 @@
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<nav class="bottom-nav" aria-label="Dashboard sections">
+  <button type="button" data-tab="next">
+    <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Next GW
+  </button>
+  <button type="button" data-tab="form">
+    <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span>Form
+  </button>
+  <button type="button" data-tab="tickers">
+    <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></svg></span>Tickers
+  </button>
+  <button type="button" data-tab="chips">
+    <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></span>Chips
+  </button>
+  <button type="button" id="nav-more" aria-haspopup="true" aria-expanded="false" aria-controls="more-menu">
+    <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="dot-fill" cx="5" cy="12" r="1.8"/><circle class="dot-fill" cx="12" cy="12" r="1.8"/><circle class="dot-fill" cx="19" cy="12" r="1.8"/></svg></span>More
+  </button>
+</nav>
+<div class="more-menu" id="more-menu" hidden>
+  <button type="button" data-tab="table">League table</button>
+  <button type="button" data-tab="split">Home / Away</button>
+</div>
 
 <div class="page">
   <header>
@@ -1793,6 +1893,42 @@
   setTickerSide(savedTickerSide === "def" ? "def" : "atk");
 
   // ---------------------------------------------------------------------
+  // Phones: bottom navigation bar (the top tabs are hidden there). Table and
+  // Home/Away sit behind "More". Kept in step with the tabs by showTab.
+  // ---------------------------------------------------------------------
+  const NAV_TARGETS = [...document.querySelectorAll(".bottom-nav [data-tab], .more-menu [data-tab]")];
+  const moreBtn = document.getElementById("nav-more");
+  const moreMenu = document.getElementById("more-menu");
+  function setMoreOpen(open) {
+    moreMenu.hidden = !open;
+    moreBtn.setAttribute("aria-expanded", String(open));
+  }
+  function syncBottomNav(id) {
+    NAV_TARGETS.forEach(b => {
+      if (b.dataset.tab === id) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
+    });
+    const inMore = [...moreMenu.querySelectorAll("[data-tab]")].some(b => b.dataset.tab === id);
+    if (inMore) moreBtn.setAttribute("aria-current", "page");
+    else moreBtn.removeAttribute("aria-current");
+  }
+  NAV_TARGETS.forEach(b => b.addEventListener("click", () => {
+    setMoreOpen(false);
+    showTab(b.dataset.tab);
+    scrollToTabs();
+  }));
+  moreBtn.addEventListener("click", e => {
+    e.stopPropagation();
+    setMoreOpen(moreMenu.hidden);
+  });
+  document.addEventListener("click", e => {
+    if (!moreMenu.hidden && !moreMenu.contains(e.target)) setMoreOpen(false);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !moreMenu.hidden) { setMoreOpen(false); moreBtn.focus(); }
+  });
+
+  // ---------------------------------------------------------------------
   // Tabs: opens on Next GW, then remembers the last one per browser;
   // #chips, #table etc. links work too.
   // ---------------------------------------------------------------------
@@ -1811,6 +1947,7 @@
     const active = TAB_BUTTONS.find(b => b.dataset.tab === id);
     const nav = active.parentElement;
     nav.scrollLeft = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
+    syncBottomNav(id);
   }
   // Picking a tab while scrolled down (the tab bar is pinned) starts the
   // new tab at its top rather than somewhere in its middle.
