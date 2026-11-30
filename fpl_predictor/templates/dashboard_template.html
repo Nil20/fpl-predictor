@@ -1289,10 +1289,10 @@
     <details class="how">
       <summary>How it's worked out</summary>
       <ul>
-        <li><strong>Points</strong> per game: playing time &times; the player's xG and xA per 90 (recent 4 games count 40%), scaled by how leaky the opponent is at that venue, plus clean-sheet chance, defensive contributions and saves. Injuries and suspensions from FPL's news.</li>
+        <li><strong>Points</strong> per game: playing time &times; the player's xG and xA per 90, scaled by how leaky the opponent is at that venue, plus clean-sheet chance, defensive contributions and saves. Injuries and suspensions from FPL's news. Form counts: the last 4 games weigh 40% for players and for both clubs.</li>
         <li><strong>Captain</strong>: most points next GW. <strong>Safe</strong> is the best pick owned by 15%+ of managers; <strong>Differential</strong> the best one under 10%.</li>
         <li><strong>Bench</strong>: the 4 who add least next GW, keeping a legal formation.</li>
-        <li><strong>Transfers</strong>: same position, affordable with the sale price plus bank, max 3 per club. The gain only counts points that reach your best XI, so upgrading a benchwarmer scores little. <strong>Next GW</strong> is a one-week punt; <strong>3 / 5 GWs</strong> finds a keeper.</li>
+        <li><strong>Transfers</strong>: same position, affordable with the sale price plus bank, max 3 per club, and never anyone &#9660; out of form (for GK/DEF that's the club's defence). The gain only counts points that reach your best XI, so upgrading a benchwarmer scores little. <strong>Next GW</strong> is a one-week punt; <strong>3 / 5 GWs</strong> finds a keeper.</li>
         <li>Prices are FPL's current ones; your actual sale price can be a little lower. Bonus points aren't counted.</li>
         <li>Teams you load are kept in this browser only, so next time it's one tap.</li>
       </ul>
@@ -2187,16 +2187,24 @@
 
     // Team xG / xGC per game at each venue, pulled toward the team's overall
     // rate (a venue is only half the games): SHRINK games' worth of it.
+    // Then club form: the last 4 games count RECENT_SHARE of each rate, like
+    // a player's, so a defence leaking lately gets fewer clean sheets.
     const SHRINK = 3;
     const OVERALL = Object.fromEntries(DATA.map(r => [r.short, r]));
+    function formFactor(short, side) {
+      const f = FORM[short]?.[side]?.overall;
+      if (!f || !f.state || !(f.season > 0)) return 1;
+      return (1 - RECENT_SHARE) + RECENT_SHARE * (f.recent / f.season);
+    }
     const RATES = Object.fromEntries(HOME_AWAY.map(r => {
       const o = OVERALL[r.short] || {};
-      const xg = o.xGPerMatch || 0, xgc = o.xGCPerMatch || 0;
-      const pull = (v, g, base) => ((v || 0) * g + base * SHRINK) / (g + SHRINK);
+      const fa = formFactor(r.short, "atk"), fd = formFactor(r.short, "def");
+      const xg = (o.xGPerMatch || 0) * fa, xgc = (o.xGCPerMatch || 0) * fd;
+      const pull = (v, g, base, f) => ((v || 0) * f * g + base * SHRINK) / (g + SHRINK);
       return [r.short, {
         xg, xgc,
-        H: { xg: pull(r.homeXGPerMatch, r.homeG, xg), xgc: pull(r.homeXGCPerMatch, r.homeG, xgc) },
-        A: { xg: pull(r.awayXGPerMatch, r.awayG, xg), xgc: pull(r.awayXGCPerMatch, r.awayG, xgc) },
+        H: { xg: pull(r.homeXGPerMatch, r.homeG, xg, fa), xgc: pull(r.homeXGCPerMatch, r.homeG, xgc, fd) },
+        A: { xg: pull(r.awayXGPerMatch, r.awayG, xg, fa), xgc: pull(r.awayXGCPerMatch, r.awayG, xgc, fd) },
       }];
     }));
     const AVG = Object.fromEntries(["H", "A"].map(v => [v, {
@@ -2485,7 +2493,7 @@
         const budget = out.c + team.data.bank + 1e-6;
         const options = PLAYERS
           .filter(q => q.p === out.p && !owned.has(q.id) && q.c <= budget && q.m > 0 &&
-            (q.t === out.t || (clubs[q.t] || 0) < 3))
+            (q.t === out.t || (clubs[q.t] || 0) < 3) && formOf(q)?.state !== "bad")
           .map(q => ({ q, raw: sumPts(q, gws) }))
           .sort((a, b) => b.raw - a.raw)
           .slice(0, 10)
