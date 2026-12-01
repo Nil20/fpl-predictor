@@ -33,7 +33,8 @@ def build_players(bootstrap: dict, fpl_fixtures: list[dict], histories: dict[str
     st (FPL status), ch (chance of playing next round, % or null),
     nw (injury/suspension news), o (ownership %), f (FPL form: points a
     game over the last 30 days), pp (season FPL points per 90: the proven
-    record, bonus included), m (share of the club's
+    record, bonus included), bn (bonus points per 90), ep (FPL's own
+    expected points for the next gameweek), m (share of the club's
     minutes played, recent games weighted more), g / a (season xG / xA per
     90), rg / ra (the same over the club's last RECENT_GAMES, null if too
     few minutes), sv (saves per 90), dc (defensive contributions per 90,
@@ -80,6 +81,8 @@ def build_players(bootstrap: dict, fpl_fixtures: list[dict], histories: dict[str
             "o": round(_num(e.get("selected_by_percent")), 1),
             "f": round(_num(e.get("form")), 1),
             "pp": _per90(_num(e.get("total_points")), minutes, MIN_RECORD_MINUTES),
+            "bn": _per90(_num(e.get("bonus")), minutes, MIN_RECORD_MINUTES),
+            "ep": round(_num(e.get("ep_next")), 1) if e.get("ep_next") is not None else None,
             "m": round(min(share, 1.0), 3),
             "g": _per90(_num(e.get("expected_goals")), minutes, MIN_SEASON_MINUTES),
             "a": _per90(_num(e.get("expected_assists")), minutes, MIN_SEASON_MINUTES),

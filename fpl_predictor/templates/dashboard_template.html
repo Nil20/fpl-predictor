@@ -709,6 +709,39 @@
     box-shadow: 0 8px 28px rgb(0 0 0 / 0.3);
   }
   .mt-sheet[hidden] { display: none; }
+  .mt-sheet { max-height: calc(100vh - 140px); overflow-y: auto; }
+  .mt-sheet input {
+    width: 100%;
+    margin-bottom: 6px;
+    padding: 7px 9px;
+    font: inherit;
+    color: var(--ink);
+    background: var(--paper);
+    border: 0;
+    border-radius: 5px;
+  }
+  .mt-sheet input[hidden], .mt-own-list[hidden], .mt-sheet .btn[hidden] { display: none; }
+  .mt-own-list { max-height: 38vh; overflow-y: auto; margin-bottom: 10px; }
+  .own-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: baseline;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 2px;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    background: none;
+    border: 0;
+    border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+    cursor: pointer;
+  }
+  .own-row:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+  .own-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .own-meta { font-family: "IBM Plex Mono", monospace; font-size: 0.72rem; opacity: 0.75; }
+  .own-pts { font-family: "IBM Plex Mono", monospace; font-weight: 700; }
+  .own-empty { opacity: 0.75; }
   .mt-sheet p { margin: 0 0 10px; white-space: pre-line; }
   .mt-sheet-actions { display: flex; align-items: center; gap: 14px; }
   .mt-sheet .link { color: var(--paper); }
@@ -1353,11 +1386,11 @@
     <details class="how">
       <summary>How it's worked out</summary>
       <ul>
-        <li><strong>Points</strong> per game, half and half: an xG model (playing time &times; xG and xA per 90, scaled by how leaky the opponent is at that venue, plus clean-sheet chance, defensive contributions and saves) and the player's <strong>season record</strong> (actual FPL points per 90, bonus included) scaled by the fixture. Proven scorers stay ahead unless the fixture says otherwise. Injuries and suspensions from FPL's news. Form counts: the last 4 games weigh 40% for players and for both clubs.</li>
+        <li><strong>Points</strong> per game, half and half: an xG model (playing time &times; xG and xA per 90, scaled by how leaky the opponent is at that venue, plus clean-sheet chance, defensive contributions, saves and the player's bonus rate) and the player's <strong>season record</strong> (actual FPL points per 90, bonus included) scaled by the fixture. Proven scorers stay ahead unless the fixture says otherwise. Injuries and suspensions from FPL's news. Form counts: the last 4 games weigh 40% for players and for both clubs.</li>
         <li><strong>Captain</strong>: your attacker with the best season record (Haaland, Salah types) is <strong>Safe</strong> by default. It only <strong>switches</strong> when he has a tough fixture (attack combo under 6), is doubtful or has no game, or another attacker projects 30%+ more. <strong>Differential</strong>: the best other attacker, shown if within 75% of the captain's points.</li>
         <li><strong>Bench</strong>: the 4 who add least next GW, keeping a legal formation.</li>
         <li><strong>Transfers</strong>: same position, affordable with the sale price plus bank, max 3 per club, no second keeper/defender from a club whose defence you already have, and never anyone &#9660; out of form (for GK/DEF that's the club's defence). Your players who are in form (&#9650;, or 5+ FPL points a game lately) or owned by 30%+ are kept &#128274;, unless injured or suspended. The gain only counts points that reach your best XI, so upgrading a benchwarmer scores little. <strong>Next GW</strong> is a one-week punt; <strong>3 / 5 GWs</strong> finds a keeper.</li>
-        <li>Prices are FPL's current ones; your actual sale price can be a little lower. Bonus points aren't counted.</li>
+        <li>Prices are FPL's current ones; your actual sale price can be a little lower. A player's popup also shows FPL's own estimate for next GW, to compare.</li>
         <li>Teams you load are kept in this browser only, so next time it's one tap.</li>
       </ul>
     </details>
@@ -1397,6 +1430,7 @@
           </div>
         </div>
         <p class="mt-note" id="mt-move-note"></p>
+        <button type="button" class="link" id="mt-own">Make your own transfer</button>
       </div>
       <div class="mt-pane" data-mt-pane="squad" hidden>
         <p class="mt-note">Points next GW. &#9650; &#9660; form, ! injury or suspension. Tap a player for the next 5 GWs and details.</p>
@@ -1405,6 +1439,8 @@
       <div class="mt-benchrow" id="mt-benchrow"></div>
       <div class="mt-sheet" id="mt-sheet" role="dialog" aria-label="Suggested transfer" hidden>
         <p id="mt-sheet-text"></p>
+        <input id="mt-own-search" type="search" placeholder="Search a name" autocomplete="off" hidden>
+        <div class="mt-own-list" id="mt-own-list" hidden></div>
         <div class="mt-sheet-actions">
           <button type="button" class="btn" id="mt-apply">I've made this transfer</button>
           <button type="button" class="link" id="mt-sheet-close">Close</button>
@@ -2275,7 +2311,9 @@
       xg: mean(Object.values(RATES).map(r => r[v].xg)) || 1.3,
       xgc: mean(Object.values(RATES).map(r => r[v].xgc)) || 1.3,
     }]));
-    const clamp = v => Math.min(2.5, Math.max(0.4, v));
+    // Fixture effects kept to a realistic range: venue/opponent samples are
+    // small, and one game rarely moves a team's output beyond this.
+    const clamp = v => Math.min(1.8, Math.max(0.5, v));
     // One fixture's read: expected goals for and against, and how that
     // compares with the team's average game (A for attack, D for shots faced).
     function read(short, f) {
@@ -2346,6 +2384,7 @@
         conceded: p.p <= 2 ? -p60 * perStep(r.against, 2) : 0,
         saves: p.p === 1 ? perStep(m * p.sv * r.D, 3) : 0,
         "def. contributions": p.p > 1 && p.dc != null ? 2 * p60 * atLeast(p.dc, DC_LINE[p.p]) : 0,
+        bonus: m * (p.bn || 0) * fixtureScale(p, f),
       };
     }
     const ptsCache = new Map();
@@ -2354,12 +2393,15 @@
     // included) scaled by the fixture. Proven scorers stay the default and
     // fixtures move them up or down.
     const RECORD_SHARE = 0.5;
+    // How much a fixture moves a player's usual points: about half of them
+    // (playing time, bonus, ...) don't depend on the opponent; kept within
+    // 0.65x-1.5x.
     function fixtureScale(p, f) {
       const r = read(p.t, f);
-      if (p.p >= 3) return 0.3 + 0.7 * r.A;  // about 30% of an attacker's points don't depend on the opponent
       const own = RATES[p.t];
       const usual = own ? Math.exp(-own.xgc) : r.cs;
-      return Math.min(2, Math.max(0.4, 0.4 + 0.6 * (usual > 0 ? r.cs / usual : 1)));
+      const ratio = p.p >= 3 ? r.A : (usual > 0 ? r.cs / usual : 1);
+      return Math.min(1.5, Math.max(0.65, 0.5 + 0.5 * ratio));
     }
     function gwPts(p, gw) {
       const key = p.id * 100 + gw;
@@ -2455,12 +2497,13 @@
       const lines = [`${p.n} (${p.t}, ${POS[p.p]}) v ${fixtureText(p, gw)}: ${one(r.total)} pts in GW ${gw}`];
       r.games.forEach(g => {
         const bits = Object.entries(g.parts).filter(([, v]) => Math.abs(v) >= 0.05)
-          .map(([k, v]) => `${v < 0 ? "−" : ""}${one(Math.abs(v))} ${k}`);
+          .map(([k, v], i) => `${i ? (v < 0 ? " − " : " + ") : v < 0 ? "−" : ""}${one(Math.abs(v))} ${k}`);
         const at = r.games.length > 1 ? `v ${g.f.opp}: ` : "";
-        lines.push(`${at}xG model ${one(g.model)} (${bits.join(" + ")})`);
+        lines.push(`${at}xG model ${one(g.model)} (${bits.join("")})`);
         lines.push(`${at}season record ${one(g.record)} (${(p.pp || 0).toFixed(1)} pts per 90 × fixture ${g.scale.toFixed(2)}); half each`);
       });
       if (r.av < 1) lines.push(`× ${Math.round(r.av * 100)}% chance of playing (${statusText(p)}${p.nw ? `: ${p.nw}` : ""})`);
+      if (gw === NEXT_GW && p.ep != null) lines.push(`FPL's own estimate for GW ${gw}: ${p.ep.toFixed(1)} pts`);
       lines.push(`Owned by ${p.o}% · plays ${Math.round(p.m * 100)}% of minutes lately`);
       return lines.join("\n");
     }
@@ -2577,7 +2620,8 @@
     // name, default the next fixture), val, valCls, info, flip (out id).
     function card(p, o = {}) {
       const text = esc(o.info || explain(p, NEXT_GW));
-      return `<div class="pc${o.cls ? ` ${o.cls}` : ""}" tabindex="0" ${o.flip ? "data-move-info" : "data-info"}="${text}"` +
+      const attr = o.pickOut ? `data-pick-out="${o.pickOut}"` : `${o.flip ? "data-move-info" : "data-info"}="${text}"`;
+      return `<div class="pc${o.cls ? ` ${o.cls}` : ""}" tabindex="0" ${attr}` +
         `${o.flip ? ` data-flip="${o.flip}"` : ""}>` +
         (o.badge ? `<span class="pc-badge ${o.badgeCls || ""}">${o.badge}</span>` : "") +
         `<span class="pc-name">${esc(p.n)}</span>` +
@@ -2698,6 +2742,21 @@
 
     const LOCK = `<svg class="lock" viewBox="0 0 24 24" aria-label="kept"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>`;
     function viewMoves() {
+      ownBtn.textContent = ownMode ? "Cancel your own transfer" : "Make your own transfer";
+      if (ownMode) {
+        const gws = OPEN_GWS.slice(0, horizon);
+        const range = gws.length > 1 ? `GW ${gws[0]}–${gws[gws.length - 1]}` : `GW ${gws[0]}`;
+        document.getElementById("mt-move-note").innerHTML =
+          `<b>Your own transfer.</b> Tap the player you're selling, then pick who to buy. Numbers: points over ${range}.`;
+        drawPitch(p => ({
+          pickOut: p.id,
+          cls: ownOut === p ? "ring-out" : "",
+          badge: ownOut === p ? "Out" : "",
+          badgeCls: "out",
+          val: one(sumPts(p, gws)),
+        }));
+        return;
+      }
       const { gws, moves } = findMoves(horizon, side);
       shownMoves = new Map(moves.map(m => [m.out.id, m]));
       const small = m => m.best.gain < SMALL_GAIN[horizon];
@@ -2767,7 +2826,11 @@
     // The move sheet: the suggestion's details and "I've made this transfer",
     // which swaps the players in your saved squad (undo from the team line).
     const sheet = document.getElementById("mt-sheet");
-    let sheetMove = null;
+    const ownBtn = document.getElementById("mt-own");
+    const ownSearch = document.getElementById("mt-own-search");
+    const ownList = document.getElementById("mt-own-list");
+    const applyBtn = document.getElementById("mt-apply");
+    let sheetMove = null, ownMode = false, ownOut = null;
     function openSheet(outId, text) {
       const m = shownMoves.get(outId);
       if (!m) return;
@@ -2779,18 +2842,79 @@
     function closeSheet() {
       sheet.hidden = true;
       sheetMove = null;
+      ownOut = null;
+      ownSearch.hidden = true;
+      ownList.hidden = true;
+      applyBtn.hidden = false;
     }
     document.getElementById("mt-sheet-close").addEventListener("click", () => {
       flipped.clear();
       closeSheet();
       renderView();
     });
-    document.getElementById("mt-apply").addEventListener("click", () => {
-      if (!sheetMove) return;
-      const made = sheetMove;
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && !sheet.hidden) { flipped.clear(); closeSheet(); renderView(); }
+    });
+    function applyMade(made) {
+      ownMode = false;
       show(team.data, [...team.applied, made]);
       saveTeam();
       showToast(`${BY_ID.get(made.in).n} is in for ${BY_ID.get(made.out).n}. Captain, bench and transfers now use your new squad; undo from the team line.`);
+    }
+    applyBtn.addEventListener("click", () => { if (sheetMove) applyMade(sheetMove); });
+
+    // Your own transfer: tap the player you're selling, then pick anyone in
+    // that position you can afford (bank + his price, max 3 per club),
+    // sorted by points over the chosen gameweeks, with a name search.
+    function openOwnSheet(outId) {
+      const out = BY_ID.get(outId);
+      if (!out) return;
+      const gws = OPEN_GWS.slice(0, horizon);
+      document.getElementById("mt-sheet-text").textContent =
+        `Selling ${out.n} (${out.t} ${money(out.c)}, ${one(sumPts(out, gws))} pts). Buy, by points over the next ${gws.length} GW${gws.length > 1 ? "s" : ""}:`;
+      sheetMove = null;
+      ownOut = out;
+      applyBtn.hidden = true;
+      ownSearch.hidden = false;
+      ownList.hidden = false;
+      ownSearch.value = "";
+      renderOwnList();
+      toast.hidden = true;
+      sheet.hidden = false;
+    }
+    const fold = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    function renderOwnList() {
+      const out = ownOut;
+      if (!out) return;
+      const gws = OPEN_GWS.slice(0, horizon);
+      const query = fold(ownSearch.value.trim());
+      const owned = new Set(team.squad.map(p => p.id));
+      const clubs = {};
+      team.squad.forEach(p => { if (p !== out) clubs[p.t] = (clubs[p.t] || 0) + 1; });
+      const budget = out.c + team.bank + 1e-6;
+      const list = PLAYERS
+        .filter(x => x.p === out.p && !owned.has(x.id) && x.c <= budget && (clubs[x.t] || 0) < 3 &&
+          (!query || fold(x.n).includes(query)))
+        .map(x => ({ x, pts: sumPts(x, gws) }))
+        .sort((a, b) => b.pts - a.pts)
+        .slice(0, 30);
+      ownList.innerHTML = list.length
+        ? list.map(({ x, pts }) => `<button type="button" class="own-row" data-buy-id="${x.id}">` +
+            `<span class="own-name">${esc(x.n)}</span>` +
+            `<span class="own-meta">${x.t} ${money(x.c)}${availability(x, NEXT_GW) < 1 ? ` · ${statusText(x)}` : ""}</span>` +
+            `<span class="own-pts">${one(pts)}</span></button>`).join("")
+        : `<p class="own-empty">No affordable ${POS[out.p]} matches.</p>`;
+    }
+    ownSearch.addEventListener("input", renderOwnList);
+    ownList.addEventListener("click", e => {
+      const b = e.target.closest("[data-buy-id]");
+      if (b && ownOut) applyMade({ out: ownOut.id, in: Number(b.dataset.buyId) });
+    });
+    ownBtn.addEventListener("click", () => {
+      ownMode = !ownMode;
+      flipped.clear();
+      closeSheet();
+      renderView();
     });
 
     const VIEWS = { cap: viewCaptain, bench: viewBench, moves: viewMoves, squad: viewSquad };
@@ -2934,6 +3058,7 @@
     }
     hButtons.forEach(b => b.addEventListener("click", () => {
       horizon = Number(b.dataset.mtH);
+      if (ownOut) closeSheet();
       try { localStorage.setItem("fpl-mt-h", String(horizon)); } catch (e) {}
       syncSwitches();
       toast.hidden = true;
@@ -2953,6 +3078,13 @@
     // A sell card flips to its buy and back (the popup shows either way).
     [pitchEl, benchEl].forEach(el => {
       const flip = target => {
+        const pick = target.closest("[data-pick-out]");
+        if (pick) {
+          openOwnSheet(Number(pick.dataset.pickOut));
+          renderView();
+          ownSearch.focus({ preventScroll: true });
+          return;
+        }
         const c = target.closest("[data-flip]");
         if (!c) return;
         const id = Number(c.dataset.flip);
@@ -2976,6 +3108,7 @@
     const vButtons = [...document.querySelectorAll("[data-mt-view]")];
     function setView(v) {
       view = v;
+      ownMode = false;
       closeSheet();
       flipped.clear();
       vButtons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mtView === v)));
