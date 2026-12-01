@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>FPL xG Dashboard &middot; Next GW combos &amp; Chip Planner</title>
 <meta name="description" content="Fantasy Premier League fixture combos for every gameweek and a chip planner that ranks gameweeks, built on expected goals (xG).">
 <meta property="og:type" content="website">
@@ -722,6 +722,17 @@
   }
   .mt-sheet input[hidden], .mt-own-list[hidden], .mt-sheet .btn[hidden] { display: none; }
   .mt-own-list { max-height: 38vh; overflow-y: auto; margin-bottom: 10px; }
+  /* the buy picker sits at the top and fits the space above the on-screen
+     keyboard (--vv-top / --vv-height follow the visual viewport) */
+  .mt-sheet.picker {
+    top: calc(var(--vv-top, 0px) + 10px);
+    bottom: auto;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(var(--vv-height, 100vh) - 20px);
+    overflow: hidden;
+  }
+  .mt-sheet.picker .mt-own-list { flex: 1 1 auto; min-height: 0; max-height: none; }
   .own-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto auto;
@@ -1001,6 +1012,7 @@
     }
     .more-menu button[aria-current="page"] { color: var(--pitch); background: var(--pitch-tint); }
     .toast, .mt-sheet { bottom: calc(84px + env(safe-area-inset-bottom)); }
+    .mt-sheet.picker { bottom: auto; }
   }
 </style>
 
@@ -2841,6 +2853,7 @@
     }
     function closeSheet() {
       sheet.hidden = true;
+      sheet.classList.remove("picker");
       sheetMove = null;
       ownOut = null;
       ownSearch.hidden = true;
@@ -2855,6 +2868,18 @@
     document.addEventListener("keydown", e => {
       if (e.key === "Escape" && !sheet.hidden) { flipped.clear(); closeSheet(); renderView(); }
     });
+    // Track the visible area (it shrinks when the keyboard opens) for the picker.
+    const vv = window.visualViewport;
+    function trackViewport() {
+      const root = document.documentElement.style;
+      root.setProperty("--vv-height", `${vv ? vv.height : window.innerHeight}px`);
+      root.setProperty("--vv-top", `${vv ? vv.offsetTop : 0}px`);
+    }
+    trackViewport();
+    if (vv) {
+      vv.addEventListener("resize", trackViewport);
+      vv.addEventListener("scroll", trackViewport);
+    }
     function applyMade(made) {
       ownMode = false;
       show(team.data, [...team.applied, made]);
@@ -2874,6 +2899,7 @@
         `Selling ${out.n} (${out.t} ${money(out.c)}, ${one(sumPts(out, gws))} pts). Buy, by points over the next ${gws.length} GW${gws.length > 1 ? "s" : ""}:`;
       sheetMove = null;
       ownOut = out;
+      sheet.classList.add("picker");
       applyBtn.hidden = true;
       ownSearch.hidden = false;
       ownList.hidden = false;
@@ -3082,7 +3108,6 @@
         if (pick) {
           openOwnSheet(Number(pick.dataset.pickOut));
           renderView();
-          ownSearch.focus({ preventScroll: true });
           return;
         }
         const c = target.closest("[data-flip]");
