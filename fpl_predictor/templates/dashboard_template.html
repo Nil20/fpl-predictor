@@ -470,6 +470,15 @@
     cursor: pointer;
   }
   .toast[hidden] { display: none; }
+  .toast.sticky { padding-right: 34px; }
+  .toast.sticky::after { /* a close mark: tap anywhere on it */
+    content: "\00d7";
+    position: absolute;
+    top: 6px;
+    right: 12px;
+    font-size: 1.1rem;
+    opacity: 0.7;
+  }
   .legend .hint { font-style: italic; }
   .seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 5px; overflow: hidden; }
   .seg button {
@@ -684,6 +693,25 @@
     color: var(--ink);
   }
   .mt-teamline .flag { color: var(--brick); font-weight: 600; }
+  .mt-sheet {
+    position: fixed;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    z-index: 21;
+    width: min(560px, calc(100vw - 24px));
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 0.86rem;
+    line-height: 1.4;
+    box-shadow: 0 8px 28px rgb(0 0 0 / 0.3);
+  }
+  .mt-sheet[hidden] { display: none; }
+  .mt-sheet p { margin: 0 0 10px; white-space: pre-line; }
+  .mt-sheet-actions { display: flex; align-items: center; gap: 14px; }
+  .mt-sheet .link { color: var(--paper); }
   .mt-note { margin: 0; font-size: 0.8rem; color: var(--ink-soft); max-width: 68ch; }
   .mt-note b { color: var(--ink); }
   .mt-views { display: flex; width: 100%; max-width: 480px; }
@@ -939,7 +967,7 @@
       cursor: pointer;
     }
     .more-menu button[aria-current="page"] { color: var(--pitch); background: var(--pitch-tint); }
-    .toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
+    .toast, .mt-sheet { bottom: calc(84px + env(safe-area-inset-bottom)); }
   }
 </style>
 
@@ -1375,6 +1403,13 @@
       </div>
       <div class="mt-pitch" id="mt-pitch"></div>
       <div class="mt-benchrow" id="mt-benchrow"></div>
+      <div class="mt-sheet" id="mt-sheet" role="dialog" aria-label="Suggested transfer" hidden>
+        <p id="mt-sheet-text"></p>
+        <div class="mt-sheet-actions">
+          <button type="button" class="btn" id="mt-apply">I've made this transfer</button>
+          <button type="button" class="link" id="mt-sheet-close">Close</button>
+        </div>
+      </div>
     </div>
   </section>
   </div>
@@ -1838,11 +1873,14 @@
   // long table would be off-screen. Tap the popup (or wait) to close it.
   const toast = document.getElementById("toast");
   let toastTimer;
+  // Short popups go away by themselves; longer ones stay until tapped, so
+  // there's time to read them.
   function showToast(text) {
     toast.textContent = text;
+    toast.classList.toggle("sticky", text.length > 140);
     toast.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { toast.hidden = true; }, 7000);
+    if (text.length <= 140) toastTimer = setTimeout(() => { toast.hidden = true; }, 8000);
   }
   toast.addEventListener("click", () => { toast.hidden = true; });
   function wireInfo(elId) {
@@ -2439,12 +2477,20 @@
       const d = team.data;
       const bits = [
         `<strong>${esc(d.name)}</strong>`,
-        `<span>GW ${d.gw} squad &middot; ${money(d.bank)} in the bank</span>`,
+        `<span>GW ${d.gw} squad${team.applied.length ? ` + ${team.applied.length} transfer${team.applied.length > 1 ? "s" : ""} you made` : ""} &middot; ${money(team.bank)} in the bank</span>`,
+        team.applied.length ? `<button type="button" class="link" id="mt-undo">Undo transfer</button>` : "",
         d.freeHitReverted ? `<span>(after the Free Hit, back to the GW ${d.gw - 1} squad)</span>` : "",
         team.missing ? `<span class="flag">${team.missing} player(s) not found</span>` : "",
         `<button type="button" class="link" id="mt-change">Change team</button>`,
       ];
       document.getElementById("mt-teamline").innerHTML = bits.join("");
+      const undo = document.getElementById("mt-undo");
+      if (undo) undo.addEventListener("click", () => {
+        const last = team.applied[team.applied.length - 1];
+        show(team.data, team.applied.slice(0, -1));
+        saveTeam();
+        showToast(`Undone: ${BY_ID.get(last.out)?.n || "your player"} is back.`);
+      });
       document.getElementById("mt-change").addEventListener("click", () => {
         renderSaved();
         form.hidden = false;
@@ -2480,7 +2526,7 @@
       squad.forEach(p => { clubs[p.t] = (clubs[p.t] || 0) + 1; });
       const moves = [];
       for (const out of squad.filter(p => SIDE_POS[s].includes(p.p) && !keepReason(p))) {
-        const budget = out.c + team.data.bank + 1e-6;
+        const budget = out.c + team.bank + 1e-6;
         // Doubling up on a defence is your call, not a suggestion: no GK/DEF
         // from a club whose keeper or defender you'd still have.
         const defClubs = new Set(squad.filter(p => p !== out && p.p <= 2).map(p => p.t));
@@ -2520,6 +2566,7 @@
     let lineup = null;            // best XI for next GW
     let view = "cap";
     const flipped = new Set();    // transfer cards turned over to show the buy
+    let shownMoves = new Map();   // out id -> move on the Transfers pitch
 
     function miniFx(p, gw) {
       const fx = (FIXTURES_BY_TEAM[p.t] || []).filter(f => f.gw === gw);
@@ -2529,7 +2576,8 @@
     // One player card. o: badge, badgeCls, cls, line (html under the
     // name, default the next fixture), val, valCls, info, flip (out id).
     function card(p, o = {}) {
-      return `<div class="pc${o.cls ? ` ${o.cls}` : ""}" tabindex="0" data-info="${esc(o.info || explain(p, NEXT_GW))}"` +
+      const text = esc(o.info || explain(p, NEXT_GW));
+      return `<div class="pc${o.cls ? ` ${o.cls}` : ""}" tabindex="0" ${o.flip ? "data-move-info" : "data-info"}="${text}"` +
         `${o.flip ? ` data-flip="${o.flip}"` : ""}>` +
         (o.badge ? `<span class="pc-badge ${o.badgeCls || ""}">${o.badge}</span>` : "") +
         `<span class="pc-name">${esc(p.n)}</span>` +
@@ -2609,7 +2657,7 @@
 
     function viewBench() {
       // Against the line-up you had at the last deadline.
-      const startedNow = new Set(team.data.picks.filter(pk => pk.pos <= 11).map(pk => pk.el));
+      const startedNow = new Set(team.picks.filter(pk => pk.pos <= 11).map(pk => pk.el));
       const toStart = lineup.xi.filter(p => !startedNow.has(p.id));
       const toBench = lineup.bench.filter(p => startedNow.has(p.id));
       const outfieldBench = lineup.bench.filter(p => p.p !== 1);
@@ -2651,6 +2699,7 @@
     const LOCK = `<svg class="lock" viewBox="0 0 24 24" aria-label="kept"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>`;
     function viewMoves() {
       const { gws, moves } = findMoves(horizon, side);
+      shownMoves = new Map(moves.map(m => [m.out.id, m]));
       const small = m => m.best.gain < SMALL_GAIN[horizon];
       const anyKept = team.squad.some(p => SIDE_POS[side].includes(p.p) && keepReason(p));
       const range = gws.length > 1 ? `GW ${gws[0]}–${gws[gws.length - 1]}` : `GW ${gws[0]}`;
@@ -2659,7 +2708,7 @@
       document.getElementById("mt-move-note").innerHTML =
         (horizon === 1 ? `<b>One-week punt</b>, ${range}. ` : `<b>Keeper</b>, ${range}. `) +
         (best
-          ? `Red = sell &rarr; buy, + points gained${best.best.gain > 4 ? " (gold beats a &minus;4)" : ""}. Tap to flip.` +
+          ? `Red = sell &rarr; buy. +N = extra points for your best XI over ${range}${best.best.gain > 4 ? " (gold beats a &minus;4)" : ""}. Tap one to see it and mark it made.` +
             (moves.some(small) ? " Grey = small gain: keeping the free transfer may be better." : "") +
           (anyKept ? ` ${LOCK} = kept: in form or ${TEMPLATE}%+ owned.` : "")
           : `No affordable upgrade adds points to your XI. Save the transfer.`);
@@ -2669,7 +2718,7 @@
         why(m.out, m.best.q, gws),
         `${m.out.n} (${m.out.t} ${money(m.out.c)}): ${one(sumPts(m.out, gws))} pts · ${reasons(m.out, gws).map(r => r[0]).join(", ") || "no flags"}`,
         `${m.best.q.n} (${m.best.q.t} ${money(m.best.q.c)}): ${one(sumPts(m.best.q, gws))} pts · ${reasons(m.best.q, gws).map(r => r[0]).join(", ") || "no flags"}`,
-        `Bank after: ${money(team.data.bank + m.out.c - m.best.q.c)}`,
+        `Bank after: ${money(team.bank + m.out.c - m.best.q.c)}`,
         m.alts.length ? `Also: ${m.alts.map(o => `${o.q.n} (${o.q.t} ${money(o.q.c)}, +${one(o.gain)})`).join(", ")}` : "",
       ].filter(Boolean).join("\n");
       drawPitch(p => {
@@ -2715,6 +2764,35 @@
       });
     }
 
+    // The move sheet: the suggestion's details and "I've made this transfer",
+    // which swaps the players in your saved squad (undo from the team line).
+    const sheet = document.getElementById("mt-sheet");
+    let sheetMove = null;
+    function openSheet(outId, text) {
+      const m = shownMoves.get(outId);
+      if (!m) return;
+      sheetMove = { out: m.out.id, in: m.best.q.id };
+      document.getElementById("mt-sheet-text").textContent = text;
+      toast.hidden = true;
+      sheet.hidden = false;
+    }
+    function closeSheet() {
+      sheet.hidden = true;
+      sheetMove = null;
+    }
+    document.getElementById("mt-sheet-close").addEventListener("click", () => {
+      flipped.clear();
+      closeSheet();
+      renderView();
+    });
+    document.getElementById("mt-apply").addEventListener("click", () => {
+      if (!sheetMove) return;
+      const made = sheetMove;
+      show(team.data, [...team.applied, made]);
+      saveTeam();
+      showToast(`${BY_ID.get(made.in).n} is in for ${BY_ID.get(made.out).n}. Captain, bench and transfers now use your new squad; undo from the team line.`);
+    });
+
     const VIEWS = { cap: viewCaptain, bench: viewBench, moves: viewMoves, squad: viewSquad };
     function renderView() {
       if (!team) return;
@@ -2735,10 +2813,25 @@
       statusEl.classList.toggle("error", !!isError);
     }
 
-    function show(data) {
-      const squad = data.picks.map(pk => BY_ID.get(pk.el)).filter(Boolean);
-      team = { data, squad, missing: data.picks.length - squad.length };
+    // applied: transfers you've told the page you made since the deadline
+    // ({out, in} ids). FPL only shows them after the next deadline, when a
+    // fresh squad replaces this list.
+    function show(data, applied = []) {
+      const picks = data.picks.map(pk => ({ ...pk }));
+      let bank = data.bank;
+      const done = [];
+      for (const a of applied) {
+        const i = picks.findIndex(pk => pk.el === a.out);
+        const o = BY_ID.get(a.out), n = BY_ID.get(a.in);
+        if (i < 0 || !o || !n || picks.some(pk => pk.el === a.in)) continue;
+        picks[i] = { ...picks[i], el: a.in };
+        bank += o.c - n.c;
+        done.push(a);
+      }
+      const squad = picks.map(pk => BY_ID.get(pk.el)).filter(Boolean);
+      team = { data, picks, applied: done, squad, bank: Math.round(bank * 10) / 10, missing: picks.length - squad.length };
       moveCache.clear();
+      closeSheet();
       form.hidden = true;
       body.hidden = false;
       renderAll();
@@ -2772,6 +2865,7 @@
           .then(list => Promise.all(list.slice(MAX_SAVED).map(old => run("readwrite", st => st.delete(old.id)))))
           .catch(() => {}),
         remove: id => run("readwrite", st => st.delete(id)).catch(() => {}),
+        get: id => run("readonly", st => st.get(id)).catch(() => null),
       };
     })();
     const savedEl = document.getElementById("mt-saved");
@@ -2795,6 +2889,11 @@
       }
     });
 
+    function saveTeam() {
+      const d = team.data;
+      return teamStore.put({ id: d.id, name: d.name, at: Date.now(), data: d, applied: team.applied, appliedGw: d.gw });
+    }
+
     async function load(id, quiet) {
       if (!quiet) setStatus("Loading your team…");
       try {
@@ -2802,8 +2901,10 @@
         const data = await resp.json().catch(() => ({}));
         if (!resp.ok || !Array.isArray(data.picks)) throw new Error(data.error || "Couldn't load that team.");
         setStatus("");
-        show(data);
-        await teamStore.put({ id: data.id, name: data.name, at: Date.now(), data });
+        // Transfers you marked as made stay until FPL shows a newer squad.
+        const prev = await teamStore.get(data.id);
+        show(data, prev && prev.appliedGw === data.gw ? prev.applied || [] : []);
+        await saveTeam();
         renderSaved();
       } catch (e) {
         if (quiet) return; // keep showing the saved copy
@@ -2855,7 +2956,14 @@
         const c = target.closest("[data-flip]");
         if (!c) return;
         const id = Number(c.dataset.flip);
-        if (flipped.has(id)) flipped.delete(id); else flipped.add(id);
+        if (flipped.has(id)) {
+          flipped.delete(id);
+          closeSheet();
+        } else {
+          flipped.clear();
+          flipped.add(id);
+          openSheet(id, c.dataset.moveInfo);
+        }
         renderView();
         const again = el.querySelector(`[data-flip="${id}"]`);
         if (again) again.focus({ preventScroll: true });
@@ -2868,6 +2976,8 @@
     const vButtons = [...document.querySelectorAll("[data-mt-view]")];
     function setView(v) {
       view = v;
+      closeSheet();
+      flipped.clear();
       vButtons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mtView === v)));
       document.querySelectorAll("[data-mt-pane]").forEach(el => { el.hidden = el.dataset.mtPane !== v; });
       toast.hidden = true;
@@ -2884,7 +2994,7 @@
       const last = list[0];
       if (last && Array.isArray(last.data && last.data.picks)) {
         input.value = last.id;
-        show(last.data);
+        show(last.data, last.appliedGw === last.data.gw ? last.applied || [] : []);
         load(String(last.id), true);
       }
       renderSaved();
